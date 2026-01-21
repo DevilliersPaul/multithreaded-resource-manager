@@ -1,17 +1,25 @@
 // OpenGL_Modern.cpp : Ce fichier contient la fonction 'main'. L'exécution du programme commence et se termine à cet endroit.
 //
 
-#include "Mesh.h"
-#include "buffer.h"
-#include <application.h>
 #include <iostream>
+
 #include <shader.h>
 
-#include <ResourceManager.h>
+#include <application.h>
+
+#include "buffer.h"
+
+#include "Mesh.h"
+
+#include "ResourceManager.h"
 
 #include <Light.h>
 #include <glad.h>
 #include <scene.h>
+
+#include "pch.h"
+
+DEFINE_LOG_CATEGORY(LogTest)
 
 int main(void)
 {
@@ -40,13 +48,13 @@ int main(void)
 	Mesh smash{};
 	if (!smash.LoadFromOBJ("Assets/Obj/cubeTriangulate.obj"))
 	{
-		std::cerr << "Assets/Obj/cubeTriangulate.obj" << " does not exist " << std::endl;
+		LOG(logError, LogTest, "Assets/Obj/cubeTriangulate.obj does not exist ");
 	};
 	smash.CreateBufferForShader();
 
 	// Texture
 	std::string                   name        = "TestTexture";
-	std::filesystem::path         pathTexture = "Assets/Obj/2017-12-10_Feui1le_939863029570723844_DQsQYsIVAAAE6a4.jpg";
+	std::filesystem::path         pathTexture = "Assets/2017-12-10_Feui1le_939863029570723844_DQsQYsIVAAAE6a4.jpg";
 	Bwt::Resources::TextureParams params;
 	params.wrapMode = GL_CLAMP_TO_EDGE;
 
@@ -62,7 +70,7 @@ int main(void)
 	}
 
 	// Bind
-	texture->Bind(GL_TEXTURE0);
+	texture->Bind(0);
 	glUniform1i(smash.gSamplerLocation, 0);
 	smash.pTexture = texture;
 

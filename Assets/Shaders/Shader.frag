@@ -16,27 +16,28 @@ void main()
     float ambientStrength = 0.5;
     float specularStrength = 0.5;
 
-    // Texture color
-    vec4 texColor = texture(gSampler, TexCoord0);
-
-    // Ambient
-    vec3 ambient = ambientStrength * lightColor;
-
-    // Diffuse
-    vec3 norm = normalize(Normal);
-    vec3 lightDir = normalize(lightPosition - FragPos);
-    float diff = max(dot(norm, lightDir), 0.0);
-    vec3 diffuse = diff * lightColor;
-
-    // Specular
-    vec3 viewDir = normalize(viewPosition - FragPos);
-    vec3 reflectDir = reflect(-lightDir, norm);
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32);
-    vec3 specular = specularStrength * spec * lightColor;
-
-    // Combine
-    vec3 lighting = (ambient + diffuse + specular);
-    vec3 finalColor = texColor.rgb * lighting;
-
-    FragColor = vec4(finalColor, texColor.a);
+    FragColor = texture(gSampler, TexCoord0);
+//    // Texture color
+//    vec4 texColor = texture(gSampler, TexCoord0);
+//
+//    // Ambient
+//    vec3 ambient = ambientStrength * lightColor;
+//
+//    // Diffuse
+//    vec3 norm = normalize(Normal);
+//    vec3 lightDir = normalize(lightPosition - FragPos);
+//    float diff = max(dot(norm, lightDir), 0.0);
+//    vec3 diffuse = diff * lightColor;
+//
+//    // Specular
+//    vec3 viewDir = normalize(viewPosition - FragPos);
+//    vec3 reflectDir = reflect(-lightDir, norm);
+//    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32);
+//    vec3 specular = specularStrength * spec * lightColor;
+//
+//    // Combine
+//    vec3 lighting = (ambient + diffuse + specular);
+//    vec3 finalColor = texColor.rgb * lighting;
+//
+//    FragColor = vec4(finalColor, texColor.a);
 }

@@ -1,33 +1,34 @@
 #pragma once
 
-#include "Matrix4.h"
+#include "../../Toolbox3D/Include/Matrix4.h"
 
 #include "Mesh.h"
-#include <camera.h>
-#include <shader.h>
 #include <transform.h>
+#include <shader.h>
+#include <camera.h>
 
-#include "material.h"
+#include <material.h>
 
 using namespace Bwt::Resources;
 using namespace Bwt::Physics;
 
 namespace Bwt
 {
-namespace LowRenderer
-{
-class Model
-{
-  public:
-	Mesh                    *mesh;
-	Transform                transform;
-	Bwt::Resources::Material mat;
+	namespace LowRenderer
+	{
+		class Model
+		{
+		public:
 
-	Model(const Bwt::Core::Maths::Vector3 &transform);
-	~Model();
+			Mesh* mesh;
+			Transform transform;
+			Bwt::Resources::Material mat;
 
-	void RenderMesh(Bwt::Resources::Shader *shaderProgram, Bwt::LowRenderer::Camera *camera, float angle);
-	void SetMesh(Mesh *mesh);
-};
-}        // namespace LowRenderer
-}        // namespace Bwt
+			Model(const Bwt::Core::Maths::Vector3& transform);
+			~Model();
+
+			void RenderMesh(Bwt::Resources::Shader* shaderProgram, Bwt::LowRenderer::Camera* camera, float angle);
+			void SetMesh(Mesh* mesh);
+		};
+	}
+}

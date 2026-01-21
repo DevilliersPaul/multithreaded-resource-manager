@@ -1,7 +1,7 @@
 ﻿// Engine.h : fichier Include pour les fichiers Include système standard,
 // ou les fichiers Include spécifiques aux projets.
 
-#pragma onc
+#pragma once
 
 #include <Logs/LogMacros.h>
 #include <iostream>

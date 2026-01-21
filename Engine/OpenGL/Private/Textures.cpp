@@ -1,10 +1,10 @@
-#include "Textures.h"
+#include <Textures.h>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <iostream>
 #include <stb_image.h>
 
-#include <../glfw-3.4.bin.WIN64/include/GLFW/glfw3.h>
+#include <GLFW/glfw3.h>
 #include <glad.h>
 
 using namespace Bwt::Resources;
@@ -40,8 +40,6 @@ Texture::Texture(std::filesystem::path const &file, const TextureParams &params)
 		glGenTextures(1, &m_params.m_textureID);
 		glBindTexture(GL_TEXTURE_2D, m_params.m_textureID);
 		glTexImage2D(GL_TEXTURE_2D, m_params.level, GL_RGBA, m_params.width, m_params.height, 0, m_params.format, m_params.type, data);
-
-		glBindTexture(GL_TEXTURE_2D, m_params.m_textureID);
 
 		if (m_params.useMipMaps)
 		{
