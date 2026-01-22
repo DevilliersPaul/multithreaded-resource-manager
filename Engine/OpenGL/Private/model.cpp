@@ -9,6 +9,11 @@ Bwt::LowRenderer::Model::Model(const Bwt::Core::Maths::Vector3& position)
 	: transform(position), mesh(nullptr), mat({ 1.f, 1.f, 0.f })
 {
 }
+Bwt::LowRenderer::Model::Model(const Bwt::Core::Maths::Vector3& position, Mesh* _mesh)
+	: transform(position), mesh(_mesh), mat({ 1.f, 1.f, 0.f })
+{
+	transform.scale = { 1.f, 1.f, 1.f };
+}
 
 Bwt::LowRenderer::Model::~Model()
 {

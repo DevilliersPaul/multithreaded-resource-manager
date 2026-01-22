@@ -13,8 +13,6 @@
 #include "pch.h"
 #include <ThreadsManager.h>
 
-#include <conio.h> // input library
-
 DEFINE_LOG_CATEGORY(LogTest)
 
 int main(void)
@@ -24,8 +22,9 @@ int main(void)
 	app.AddShaderProgram(&s);
 
 	Bwt::Core::ThreadPool threadPool;
-
+	
 	Mesh smash{};
+	threadPool.EnqueueTask(&Mesh::LoadFromOBJ,&smash, "Assets/Obj/cubeTriangulate.obj");
 
 	smash.LoadFromOBJ("Assets/Obj/cubeTriangulate.obj");
 	Bwt::Resources::ResourceManager resourcemanager;
@@ -46,6 +45,10 @@ int main(void)
 	    3, 0, 2, 2, 0, 1};
 
 
+	if (!smash.LoadFromOBJ("Assets/Obj/cubeTriangulate.obj"))
+	{
+		LOG(logError, LogTest, "Assets/Obj/cubeTriangulate.obj does not exist ");
+	};
 	smash.CreateBufferForShader();
 
 	//// Texture
@@ -69,10 +72,8 @@ int main(void)
 	glEnableVertexAttribArray(2);
 	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) (6 * sizeof(float)));
 	// End texture
-
-	Model model{{0.f, 0.f, 0.f}};
-	model.transform.scale = {1.f, 1.f, 1.f};
-	model.SetMesh(&smash);
+	
+	Model model{{0.f, 0.f, 0.f},&smash};
 
 	PointLight light{};
 	light.position   = {1.5f, 2.0f, 0.f};
@@ -86,7 +87,6 @@ int main(void)
 	myScene.AddLight(light);
 
 	app.Run(&myScene);
-
 	threadPool.ShutDown();
 	return 0;
 }
