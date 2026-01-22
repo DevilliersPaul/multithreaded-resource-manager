@@ -2,10 +2,14 @@
 #include <fstream>
 #include <sstream>
 #include <unordered_map>
+
 using namespace Bwt::Resources;
+
+DEFINE_LOG_CATEGORY(LogMesh)
 
 bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 {
+    LOG(logDebug, LogMesh, "Loading file : ", filepath);
 	std::ifstream file(filepath);
 	if (!file.is_open())
 		return false;
@@ -15,7 +19,6 @@ bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 	std::vector<Vector2> texcoords;
 
 	std::unordered_map<std::string, uint32_t> vertexMap;
-
 	std::string line;
     while (std::getline(file, line)) {
         std::istringstream iss(line);

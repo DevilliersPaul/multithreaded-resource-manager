@@ -3,6 +3,9 @@
 #include "CommonInclude.h"
 #include <buffer.h>
 #include <Textures.h>
+#include <Logs/LogMacros.h>
+
+DECLARE_LOG_CATEGORY_EXTERN(LogMesh)
 
 namespace Bwt
 {
