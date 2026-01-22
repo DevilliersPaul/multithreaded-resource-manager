@@ -12,20 +12,35 @@
 #include <scene.h>
 #include "pch.h"
 #include <ThreadsManager.h>
+#include <vector>
+#include <string>
+#include <future>
 
 DEFINE_LOG_CATEGORY(LogTest)
 
 int main(void)
 {
-	Bwt::Core::Application app{1920, 1080, "Scene Modern OpenGL"};
-	Bwt::Resources::Shader s{"Assets/Shaders/Shader.vert", "Assets/Shaders/Shader.frag"};
+	Bwt::Core::Application app{ 1920, 1080, "Scene Modern OpenGL" };
+	Bwt::Resources::Shader s{ "Assets/Shaders/Shader.vert", "Assets/Shaders/Shader.frag" };
 	app.AddShaderProgram(&s);
 
 	Bwt::Core::ThreadPool threadPool;
-	
-	Mesh smash{}, smash2{};
-	auto result = threadPool.EnqueueTask(&Mesh::LoadFromOBJ,&smash, "Assets/Obj/cubeTriangulate.obj");
-	auto result2 = threadPool.EnqueueTask(&Mesh::LoadFromOBJ, &smash2, "Assets/Obj/cubeTriangulate.obj");
+
+	std::vector<std::string> objPaths = {
+		"Assets/Obj/cubeTriangulate.obj",
+		"Assets/Obj/cubeTriangulate.obj"
+	};
+
+	std::vector<Mesh> meshes(objPaths.size());
+	std::vector<std::future<bool>> results;
+
+	results.reserve(objPaths.size());
+
+	for (size_t i = 0; i < objPaths.size(); ++i)
+	{
+		results.push_back(threadPool.EnqueueTask(&Mesh::LoadFromOBJ, &meshes[i], objPaths[i].c_str()));
+	}
+
 
 	Bwt::Resources::ResourceManager resourcemanager;
 
@@ -43,14 +58,16 @@ int main(void)
 	unsigned int indices[] = {
 	    0, 4, 1, 1, 4, 2, 2, 4, 3, 3, 4, 0,
 	    3, 0, 2, 2, 0, 1};
-	if (result.get()) 
+
+
+	for (size_t i = 0; i < results.size(); ++i)
 	{
-		smash.CreateBufferForShader();
+		if (results[i].get())
+		{
+			meshes[i].CreateBufferForShader();
+		}
 	}
-	if (result2.get()) 
-	{
-		smash2.CreateBufferForShader();
-	}
+
 
 	//// Texture
 	std::string                   name        = "TestTexture";
@@ -64,8 +81,12 @@ int main(void)
 	// Bind
 	texture->Bind(0);
 	s.SetUniformInt("gSampler", 0);
-	smash.pTexture = texture;
-	smash2.pTexture = texture;
+
+	for (size_t i = 0; i < meshes.size(); ++i)
+	{
+		meshes[i].pTexture = texture;
+	}
+
 
 	glEnableVertexAttribArray(0);
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) 0);
@@ -75,8 +96,16 @@ int main(void)
 	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) (6 * sizeof(float)));
 	// End texture
 	
-	Model model{ {0.f, 0.f, 0.f},&smash,{1.f, 1.f, 1.f} };
-	Model model2{ {0.f, 0.f, 0.f},&smash2,{3.f, 3.f, 3.f} };
+	std::vector<Model> models;
+	models.reserve(meshes.size());
+
+	for (size_t i = 0; i < meshes.size(); ++i)
+	{
+		Vector3 position = { 0.f, 0.f, 0.f };
+		Vector3 scale = { 1.f + (float)i * 4.f, 1.f + (float)i * 4.f, 1.f + (float)i * 4.f };//seulement change scale et pas pos sinon :(
+
+		models.emplace_back(position, &meshes[i], scale);
+	}
 
 	PointLight light{};
 	light.position   = {1.5f, 2.0f, 0.f};
@@ -85,10 +114,14 @@ int main(void)
 	light.diffuse    = {0.5f, 0.5f, 0.5f};
 	light.specular   = {1.0f, 1.0f, 1.0f};
 
+	
 	Scene myScene{};
-	myScene.Add(&model);
-	myScene.Add(&model2);
+	for (size_t i = 0; i < models.size(); ++i)
+	{
+		myScene.Add(&models[i]);
+	}
 	myScene.AddLight(light);
+
 
 	app.Run(&myScene);
 	threadPool.ShutDown();
