@@ -2,6 +2,7 @@
 #include <fstream>
 #include <sstream>
 #include <unordered_map>
+#include <Logs/Log.h>
 
 using namespace Bwt::Resources;
 
@@ -14,6 +15,8 @@ bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 	if (!file.is_open())
 		return false;
 
+	LOG(logInfo, Log, "Loading OBJ file: " + filepath.string());
+
 	std::vector<Vector3> positions;
 	std::vector<Vector3> normals;
 	std::vector<Vector2> texcoords;
@@ -24,7 +27,7 @@ bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
         std::istringstream iss(line);
         std::string prefix;
         iss >> prefix;
-        
+
         if (prefix == "v") {
             Vector3 pos;
             iss >> pos.x >> pos.y >> pos.z;
@@ -32,7 +35,7 @@ bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
         }
         else if (prefix == "vt") {
             Vector2 uv;
-            iss >> uv.u >> uv.v;
+            iss >> uv.x >> uv.y;
             texcoords.push_back(uv);
         }
         else if (prefix == "vn") {
@@ -70,9 +73,8 @@ bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
                 indices.push_back(vertexMap[v[i]]);
             }
         }
-
-        
     }
+
 
     file.close();
     return true;
@@ -110,8 +112,13 @@ void Bwt::Resources::Mesh::CreateBufferForShader()
 void Bwt::Resources::Mesh::Draw()
 {
     glBindVertexArray(VAO);
-    glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
+    glDrawElements(shapeType, indices.size(), GL_UNSIGNED_INT, 0);
     glBindVertexArray(0);
+}
+
+void Bwt::Resources::Mesh::SetShapeType(ShapeType type)
+{
+    this->shapeType = type;
 }
 
 std::vector<float> Bwt::Resources::Mesh::GetVertexData()
@@ -127,8 +134,8 @@ std::vector<float> Bwt::Resources::Mesh::GetVertexData()
         data.push_back(vertices[i].normal.y);
         data.push_back(vertices[i].normal.z);
 
-        data.push_back(vertices[i].textureUV.u);
-        data.push_back(vertices[i].textureUV.v);
+        data.push_back(vertices[i].textureUV.x);
+        data.push_back(vertices[i].textureUV.y);
     }
     return data;
 }

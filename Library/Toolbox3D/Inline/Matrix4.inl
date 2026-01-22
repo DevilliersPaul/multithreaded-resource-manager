@@ -34,13 +34,13 @@ inline Matrix4 Matrix4::GetOpposed4() const
 		-tab[2], -tab[6], -tab[10], -tab[14],
 		-tab[3], -tab[7], -tab[11], -tab[15]);
 }
-inline Matrix4 Matrix4::GetTransposed4() const
+inline Matrix4 Matrix4::Transpose() const
 {
 	return	Matrix4(
-		tab[0], tab[4], tab[8], tab[12],
-		tab[1], tab[5], tab[9], tab[13],
-		tab[2], tab[6], tab[10], tab[14],
-		tab[3], tab[7], tab[11], tab[15]);
+		tab[0], tab[1], tab[2], tab[3],
+		tab[4], tab[5], tab[6], tab[7],
+		tab[8], tab[9], tab[10], tab[11],
+		tab[12], tab[13], tab[14], tab[15]);
 }
 inline Matrix4 Matrix4::AddMatrix4(const Matrix4& other) const
 {

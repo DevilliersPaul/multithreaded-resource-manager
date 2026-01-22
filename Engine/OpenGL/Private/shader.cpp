@@ -4,8 +4,9 @@
 #include <iostream>
 #include <NoShaderFoundException.h>
 #include <CompileShaderFailException.h>
-
 #include <glad.h>
+
+DEFINE_LOG_CATEGORY(LogShader)
 
 Bwt::Resources::Shader::Shader(const char* vertex, const char* fragment)
 {
@@ -37,26 +38,25 @@ Bwt::Resources::Shader::Shader(const char* vertex, const char* fragment)
 	}
 	catch (Bwt::Core::Debug::Exception::CompileShaderFailException e)
 	{
-		std::cerr << e.message << std::endl;
+		LOG(logError, LogShader, e.message);
 	}
 
-	id = glCreateProgram();
+	m_shaderProgram = glCreateProgram();
 
-	glAttachShader(id, vertexShader);
-	glAttachShader(id, fragmentShader);
-	glLinkProgram(id);
+	glAttachShader(m_shaderProgram, vertexShader);
+	glAttachShader(m_shaderProgram, fragmentShader);
+	glLinkProgram(m_shaderProgram);
 
-	shaders.push_back(vertexShader); 
-	shaders.push_back(fragmentShader);
+}
 
+void Bwt::Resources::Shader::UseShader() const
+{
+	glUseProgram(m_shaderProgram);
 }
 
 Bwt::Resources::Shader::~Shader()
 {
-	for (int i = 0; i < shaders.size(); i++)
-		glDeleteShader(shaders[i]);
-
-	shaders.clear();
+	glDeleteShader(m_shaderProgram);
 }
 
 std::string Bwt::Resources::Shader::ExtractCode(const char* filePath)
@@ -96,45 +96,60 @@ void Bwt::Resources::Shader::Success(unsigned int shader)
 
 }
 
-void Bwt::Resources::Shader::SetType(ShaderType type)
+void Bwt::Resources::Shader::SetUniformVector4(const char* name, float v0, float v1, float v2, float v3)
 {
-	this->type = type;
-
-	switch (type)
-	{
-	case FILL:
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		break;
-	case WIREFRAME:
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-		break;
-	}
+	UseShader();
+	int location = glGetUniformLocation(m_shaderProgram, name);
+	glUniform4f(location, v0, v1, v2, v3);
 }
 
-void Bwt::Resources::Shader::Use() const
+void Bwt::Resources::Shader::SetUniformVector4(const char* name, Vector4 value)
 {
-	glUseProgram(id);
+	int location = glGetUniformLocation(m_shaderProgram, name);
+	glUniform4f(location, value.x, value.y, value.z, value.w);
 }
 
-void Bwt::Resources::Shader::UniformMatrix4(std::string name, bool transpose, float* tab) const
+void Bwt::Resources::Shader::SetUniformColor(const char* name, Color value)
 {
-	int location = glGetUniformLocation(id, name.c_str());
-	glUniformMatrix4fv(location, 1, transpose, tab);
+	UseShader();
+	int location = glGetUniformLocation(m_shaderProgram, name);
+	glUniform4f(location, value.m_r, value.m_g, value.m_b, value.m_a);
 }
 
-void Bwt::Resources::Shader::SetUniform1f(const std::string name, float value) const
+void Bwt::Resources::Shader::SetUniformVector2(const char* name, Vector2 value)
 {
-	int location = glGetUniformLocation(id, name.c_str());
-	if (location != -1)
-		glUniform1f(location, value);
+	int location = glGetUniformLocation(m_shaderProgram, name);
+	glUniform2f(location, value.x, value.y);
 }
 
-void Bwt::Resources::Shader::SetUniform3fv(const std::string name, float* data) const
+void Bwt::Resources::Shader::SetUniformVector3(const char* name, Vector3 value)
 {
-	glUniform3fv(glGetUniformLocation(id, name.c_str()), 1, data);
+	int location = glGetUniformLocation(m_shaderProgram, name);
+	glUniform3f(location, value.x, value.y, value.z);
 }
 
-void Bwt::Resources::Shader::SetUniform4fv(const std::string name, float* data) const
+void Bwt::Resources::Shader::SetUniformFloat(const char* name, float value)
 {
-	glUniform4fv(glGetUniformLocation(id, name.c_str()), 1, data);
+	int location = glGetUniformLocation(m_shaderProgram, name);
+	glUniform1f(location, value);
+}
+
+void Bwt::Resources::Shader::SetUniformInt(const char* name, int value)
+{
+	int location = glGetUniformLocation(m_shaderProgram, name);
+	glUniform1i(location, value);
+}
+
+void Bwt::Resources::Shader::SetUniformMatrix3(const char* name, Matrix3 value)
+{
+	int location = glGetUniformLocation(m_shaderProgram, name);
+
+	glUniformMatrix3fv(location, 1, GL_FALSE, value.ToArray().data());
+}
+
+void Bwt::Resources::Shader::SetUniformMatrix4(const char* name, Matrix4 value)
+{
+	int location = glGetUniformLocation(m_shaderProgram, name);
+
+	glUniformMatrix4fv(location, 1, GL_FALSE, value.ToArray().data());
 }

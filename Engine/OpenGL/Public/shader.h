@@ -3,46 +3,41 @@
 #include <string>
 #include <vector>
 #include <fstream>
-
+#include <Matrix4.h>
+#include <Color.h>
 #include "Interface.h"
+#include <Logs/LogMacros.h>
 
+DECLARE_LOG_CATEGORY_EXTERN(LogShader)
 
 namespace Bwt
 {
 	namespace Resources
 	{
-		enum ShaderType
-		{
-			WIREFRAME,
-			FILL,
-		};
-
 		class Shader : public IResource
 		{
-
 		public:
-
-			unsigned int id;
-
-			ShaderType type = FILL;
-			std::vector<int> shaders;
-
-			Shader(const char* vertex, const char* fragment);
+			Shader(const char* vertexShaderFilePath, const char* fragmentShaderFilePath);
 			~Shader();
-
-			void SetType(ShaderType type = FILL);
-			void Use() const;
-
-
-			void UniformMatrix4(std::string name,bool transpose, float* tab) const;
-			void SetUniform1f(const std::string name, float value) const;
-			void SetUniform3fv(const std::string name, float* data) const;
-			void SetUniform4fv(const std::string name, float* data) const;
+			void UseShader() const;
+			void SetUniformVector2(const char* name, Vector2 value);
+			void SetUniformVector3(const char* name, Vector3 value);
+			void SetUniformVector4(const char* name, float v0, float v1, float v2, float v3);
+			void SetUniformVector4(const char* name, Vector4 value);
+			void SetUniformFloat(const char* name, float value);
+			void SetUniformMatrix3(const char* name, Matrix3 value);
+			void SetUniformMatrix4(const char* name, Matrix4 value);
+			void SetUniformColor(const char* name, Color value);
+			void SetUniformInt(const char* name, int value);
 
 		private:
+			int m_shaderProgram;
 
 			std::string ExtractCode(const char* filePath);
 			void Success(unsigned int shader);
+			//int  ConfigureVertexShader(const char* vertexShaderSource);
+			//int  ConfigureFragmentShader(const char* fragmentShaderSource);
+			//void ConfigureShaderProgram(int vertexShaderIndex, int fragementShaderIndex);
 		};
 	}
 }

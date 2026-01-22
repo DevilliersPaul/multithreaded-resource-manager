@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Matrix2.h"
+#include <array>
 
 namespace Bwt
 {
@@ -18,7 +19,8 @@ namespace Bwt
 				Matrix3(const Matrix3& copy);
 				inline Matrix3(float m0 = 0.f, float m1 = 0.f, float m2 = 0.f, float m3 = 0.f, float m4 = 0.f, float m5 = 0.f, float m6 = 0.f, float m7 = 0.f, float m8 = 0.f)
 					: tab{ m0, m3, m6, m1, m4, m7, m2, m5, m8 }
-				{ }
+				{
+				}
 
 
 				// -------------------------------------------------------------------------------- //	
@@ -162,7 +164,10 @@ namespace Bwt
 				/// </summary>
 				void Print() const;
 
-
+				std::array<float, 9> ToArray() const
+				{
+					return { tab[0], tab[1], tab[2], tab[3], tab[4], tab[5], tab[6], tab[7], tab[8] };
+				}
 				// -------------------------------------------------------------------------------- //	
 				// Overload operators inline
 				// -------------------------------------------------------------------------------- //

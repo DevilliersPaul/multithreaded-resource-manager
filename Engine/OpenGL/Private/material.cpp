@@ -18,13 +18,8 @@ Bwt::Core::Maths::Vector3 Bwt::Resources::Material::GetColor() const
 
 void Bwt::Resources::Material::SendDataToShaderPrgram(Shader shader)
 {
-	float *ambient, *diffuse, *specular;
-	ambient = Material::ambient.AsList();
-	diffuse = Material::diffuse.AsList();
-	specular = Material::specular.AsList();
-
-	shader.SetUniform3fv("material.ambient", ambient);
-	shader.SetUniform3fv("material.diffuse", diffuse);
-	shader.SetUniform3fv("material.specular", specular);
-	shader.SetUniform1f("material.shininess", Material::shininess);
+	shader.SetUniformVector3("material.ambient", ambient);
+	shader.SetUniformVector3("material.diffuse", diffuse);
+	shader.SetUniformVector3("material.specular", specular);
+	shader.SetUniformFloat("material.shininess", Material::shininess);
 }

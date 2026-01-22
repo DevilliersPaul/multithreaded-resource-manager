@@ -95,16 +95,10 @@ Bwt::Core::Maths::Vector3 LightManager::CalculSpotLight(SpotLight light, Bwt::Co
 
 void Bwt::LowRenderer::PointLight::SendDataToShader(Bwt::Resources::Shader* shader) const
 {
-	float* ambient, * diffuse, * specular, * position;
-	ambient = PointLight::ambient.AsList();
-	diffuse = PointLight::diffuse.AsList();
-	specular = PointLight::specular.AsList();
-	position = PointLight::position.AsList();
-
-	shader->SetUniform4fv("pointLight.ambient", ambient);
-	shader->SetUniform4fv("pointLight.diffuse", diffuse);
-	shader->SetUniform4fv("pointLight.specular", specular);
-	shader->SetUniform4fv("pointLight.position", position);
+	shader->SetUniformVector4("pointLight.ambient", ambient);
+	shader->SetUniformVector4("pointLight.diffuse", diffuse);
+	shader->SetUniformVector4("pointLight.specular", specular);
+	shader->SetUniformVector4("pointLight.position", position);
 }
 
 void Bwt::LowRenderer::Light::SendDataToShader(Bwt::Resources::Shader* shader) const

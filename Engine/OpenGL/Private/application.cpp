@@ -8,7 +8,7 @@
 
 #include <math.h>
 
-#include "../../Toolbox3D/Include/Matrix4.h"
+#include <Matrix4.h>
 #include <camera.h>
 #include <buffer.h>
 
@@ -120,11 +120,10 @@ void Bwt::Core::Application::Run(Scene* scene)
 	while (!glfwWindowShouldClose(window))
 	{
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		glClearColor(0.1f, 0.1f, 1.f, 1.f);
 
 		using namespace Bwt::Core::Maths;
 
-		Matrix4 model = Matrix4::CreateTransformMatrix({ 0.f, 0.f, 0.f }, { 0.f, angle * (PI/180), 0.f}, {1.f, 1.f, 1.f});
+		//Matrix4 model = Matrix4::CreateTransformMatrix({ 0.f, 0.f, 0.f }, { 0.f, angle * (PI/180), 0.f}, {1.f, 1.f, 1.f});
 
 		scene->renderScene(shaderProgram, &camera, angle);
 

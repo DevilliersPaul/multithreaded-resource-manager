@@ -11,9 +11,6 @@ namespace Bwt
 {
     namespace Resources
     {
-        struct Vector3 { float x, y, z; };
-        struct Vector2 { float u, v; };
-
         struct Vertex
         {
             Vector3 position;
@@ -28,9 +25,15 @@ namespace Bwt
                     normal.x == other.normal.x &&
                     normal.y == other.normal.y &&
                     normal.z == other.normal.z &&
-                    textureUV.u == other.textureUV.u &&
-                    textureUV.v == other.textureUV.v;
+                    textureUV.x == other.textureUV.x &&
+                    textureUV.y == other.textureUV.y;
             }
+        };
+
+        enum ShapeType
+        {
+            WIREFRAME = 0x0001,
+            FILL = 0x0004,
         };
 
         class Mesh : public IResource
@@ -42,6 +45,7 @@ namespace Bwt
             bool LoadFromOBJ(const std::filesystem::path& filepath);
             void CreateBufferForShader();
             void Draw();
+            void SetShapeType(ShapeType type);
 
             std::vector<float> GetVertexData();
 
@@ -53,6 +57,7 @@ namespace Bwt
             unsigned int VAO = 0;
 
             unsigned int gSamplerLocation;
+			ShapeType shapeType = ShapeType::FILL;
             Texture* pTexture = nullptr;
 
         private:
