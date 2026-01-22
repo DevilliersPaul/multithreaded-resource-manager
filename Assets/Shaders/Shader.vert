@@ -12,8 +12,9 @@ out vec2 TexCoord0;
 
 void main()
 {
-	gl_Position = mvp * vec4(aPos, 1.0);
-	FragPos = vec3(model * vec4(aPos, 1.0));
+	vec4 position =  vec4(aPos, 1.0) * mvp;
+	gl_Position = position/position.w;
+	FragPos = gl_Position.xyz;
 	Normal = mat3(transpose(inverse(model))) * aNormal;
 	TexCoord0 = aTexCoord;
 }

@@ -9,10 +9,10 @@ Bwt::LowRenderer::Model::Model(const Bwt::Core::Maths::Vector3& position)
 	: transform(position), mesh(nullptr), mat({ 1.f, 1.f, 0.f })
 {
 }
-Bwt::LowRenderer::Model::Model(const Bwt::Core::Maths::Vector3& position, Mesh* _mesh)
+Bwt::LowRenderer::Model::Model(const Bwt::Core::Maths::Vector3& position, Mesh* _mesh,Vector3 _scale)
 	: transform(position), mesh(_mesh), mat({ 1.f, 1.f, 0.f })
 {
-	transform.scale = { 1.f, 1.f, 1.f };
+	transform.scale = _scale;
 }
 
 Bwt::LowRenderer::Model::~Model()
@@ -32,7 +32,7 @@ void Bwt::LowRenderer::Model::RenderMesh(Bwt::Resources::Shader* shaderProgram, 
 	Matrix4 mvp = vp * model;
 
 	shaderProgram->SetUniformVector3("objectColor", mat.GetColor());
-	shaderProgram->SetUniformMatrix4("mvp", mvp.Transpose());
+	shaderProgram->SetUniformMatrix4("mvp", mvp);
 	shaderProgram->SetUniformMatrix4("model", model.Transpose());
 	shaderProgram->UseShader();
 

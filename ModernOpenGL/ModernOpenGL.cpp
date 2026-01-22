@@ -27,7 +27,6 @@ int main(void)
 	auto result = threadPool.EnqueueTask(&Mesh::LoadFromOBJ,&smash, "Assets/Obj/cubeTriangulate.obj");
 	auto result2 = threadPool.EnqueueTask(&Mesh::LoadFromOBJ, &smash2, "Assets/Obj/cubeTriangulate.obj");
 
-	
 	Bwt::Resources::ResourceManager resourcemanager;
 
 	glEnable(GL_CULL_FACE);
@@ -48,8 +47,10 @@ int main(void)
 	{
 		smash.CreateBufferForShader();
 	}
-	if (result2.get())
+	if (result2.get()) 
+	{
 		smash2.CreateBufferForShader();
+	}
 
 	//// Texture
 	std::string                   name        = "TestTexture";
@@ -74,8 +75,8 @@ int main(void)
 	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) (6 * sizeof(float)));
 	// End texture
 	
-	Model model{{0.f, 0.f, 0.f},&smash};
-	Model model2{ {1.f, 1.f, 1.f},&smash2 };
+	Model model{ {0.f, 0.f, 0.f},&smash,{1.f, 1.f, 1.f} };
+	Model model2{ {0.f, 0.f, 0.f},&smash2,{3.f, 3.f, 3.f} };
 
 	PointLight light{};
 	light.position   = {1.5f, 2.0f, 0.f};
