@@ -23,10 +23,11 @@ int main(void)
 
 	Bwt::Core::ThreadPool threadPool;
 	
-	Mesh smash{};
-	threadPool.EnqueueTask(&Mesh::LoadFromOBJ,&smash, "Assets/Obj/cubeTriangulate.obj");
+	Mesh smash{}, smash2{};
+	auto result = threadPool.EnqueueTask(&Mesh::LoadFromOBJ,&smash, "Assets/Obj/cubeTriangulate.obj");
+	auto result2 = threadPool.EnqueueTask(&Mesh::LoadFromOBJ, &smash2, "Assets/Obj/cubeTriangulate.obj");
 
-	smash.LoadFromOBJ("Assets/Obj/cubeTriangulate.obj");
+	
 	Bwt::Resources::ResourceManager resourcemanager;
 
 	glEnable(GL_CULL_FACE);
@@ -43,13 +44,12 @@ int main(void)
 	unsigned int indices[] = {
 	    0, 4, 1, 1, 4, 2, 2, 4, 3, 3, 4, 0,
 	    3, 0, 2, 2, 0, 1};
-
-
-	if (!smash.LoadFromOBJ("Assets/Obj/cubeTriangulate.obj"))
+	if (result.get()) 
 	{
-		LOG(logError, LogTest, "Assets/Obj/cubeTriangulate.obj does not exist ");
-	};
-	smash.CreateBufferForShader();
+		smash.CreateBufferForShader();
+	}
+	if (result2.get())
+		smash2.CreateBufferForShader();
 
 	//// Texture
 	std::string                   name        = "TestTexture";
@@ -64,6 +64,7 @@ int main(void)
 	texture->Bind(0);
 	s.SetUniformInt("gSampler", 0);
 	smash.pTexture = texture;
+	smash2.pTexture = texture;
 
 	glEnableVertexAttribArray(0);
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) 0);
@@ -74,6 +75,7 @@ int main(void)
 	// End texture
 	
 	Model model{{0.f, 0.f, 0.f},&smash};
+	Model model2{ {1.f, 1.f, 1.f},&smash2 };
 
 	PointLight light{};
 	light.position   = {1.5f, 2.0f, 0.f};
@@ -84,6 +86,7 @@ int main(void)
 
 	Scene myScene{};
 	myScene.Add(&model);
+	myScene.Add(&model2);
 	myScene.AddLight(light);
 
 	app.Run(&myScene);
