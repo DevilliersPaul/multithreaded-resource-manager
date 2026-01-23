@@ -15,6 +15,22 @@ int main(void)
 	Bwt::Resources::Shader s{ "Assets/Shaders/Shader.vert", "Assets/Shaders/Shader.frag" };
 	app.AddShaderProgram(&s);
 
+	Bwt::Core::ThreadPool threadPool(10);
+
+	std::vector<std::string> objPaths = {
+		"Assets/Obj/indoorplant_02.obj"
+	};
+
+	std::vector<Mesh> meshes(objPaths.size());
+	std::vector<std::future<bool>> results;
+
+	results.reserve(objPaths.size());
+
+	for (size_t i = 0; i < objPaths.size(); ++i)
+	{
+		results.push_back(threadPool.EnqueueTask(&Mesh::LoadFromOBJ, &meshes[i], objPaths[i].c_str()));
+	}
+
 
 	Bwt::Resources::ResourceManager resourcemanager;
 
@@ -40,13 +56,26 @@ int main(void)
 	Bwt::Resources::TextureParams params;
 	params.wrapMode = GL_CLAMP_TO_EDGE;
 
+	//Bwt::Resources::Mesh* mesh = resourcemanager<Bwt::Resources::Mesh>("Mesh");
 	//// Create texture
 	Bwt::Resources::Texture *texture = resourcemanager.CreateTexture<Bwt::Resources::Texture>(name, pathTexture, params);
+
+	for (size_t i = 0; i < results.size(); ++i)
+	{
+		if (results[i].get())
+		{
+			meshes[i].CreateBufferForShader();
+		}
+	}
 
 	// Bind
 	texture->Bind(0);
 	s.SetUniformInt("gSampler", 0);
 
+	for (size_t i = 0; i < meshes.size(); ++i)
+	{
+		meshes[i].pTexture = texture;
+	}
 
 	glEnableVertexAttribArray(0);
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) 0);
@@ -56,6 +85,16 @@ int main(void)
 	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *) (6 * sizeof(float)));
 	// End texture
 
+	std::vector<Model> models;
+	models.reserve(meshes.size());
+
+	for (size_t i = 0; i < meshes.size(); ++i)
+	{
+		Vector3 position = { 0.f, 0.f, 0.f };
+		Vector3 scale = { 1.f + (float)i * 4.f, 1.f + (float)i * 4.f, 1.f + (float)i * 4.f };//seulement change scale et pas pos sinon :(
+
+		models.emplace_back(position, &meshes[i], scale);
+	}
 	PointLight light{};
 	light.position   = {1.5f, 2.0f, 0.f};
 	light.colorLight = {1.f, 1.f, 1.f};
@@ -66,9 +105,12 @@ int main(void)
 	
 	Scene myScene{};
 	myScene.AddLight(light);
+	for (size_t i = 0; i < models.size(); ++i)
+	{
+		myScene.Add(&models[i]);
+	}
 
-
-	//app.Run(&myScene);
+	app.Run(&myScene);
 	threadPool.ShutDown();
 
 	auto end = std::chrono::high_resolution_clock::now();

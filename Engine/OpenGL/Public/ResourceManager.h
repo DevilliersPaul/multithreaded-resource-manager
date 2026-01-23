@@ -6,6 +6,7 @@
 #include "Textures.h"
 #include "Mesh.h"
 #include "Debug.h"
+#include <ThreadsManager.h>
 
 namespace Bwt
 {
@@ -17,10 +18,15 @@ namespace Bwt
 
 			static ResourceManager* m_instance;
 
+			Bwt::Core::ThreadPool* m_threadpool;
+
 		public:
 			static ResourceManager* Instance();
 
-			ResourceManager() {};
+			ResourceManager()
+			{
+				m_threadpool = new Bwt::Core::ThreadPool(10);
+			}
 			~ResourceManager() {};
 			// -------------------------------------------------------------------------------- //    
 			// Basic Constructor 
@@ -46,8 +52,8 @@ namespace Bwt
 				resources[name] = std::unique_ptr<IResource>(newResource);
 
 				return newResource;
-			}			
-			
+			}
+
 			/// <summary>
 			/// Create a Texture from the template and add in the list by the name.
 			/// </summary>
@@ -58,8 +64,6 @@ namespace Bwt
 			template <typename T>
 			T* CreateTexture(const std::string& name, const std::filesystem::path& path, const TextureParams& params = TextureParams())
 			{
-				Bwt::Core::Debug::AssertFunction(std::is_base_of<IResource, T>::value); // T must inherit from IResource
-
 				auto it = resources.find(name);
 				if (it != resources.end())
 				{
@@ -67,7 +71,24 @@ namespace Bwt
 				}
 
 				T* newResource = new T(path, params);
-				resources[name] = std::unique_ptr<IResource>(newResource);
+				resources.emplace(name, std::unique_ptr<IResource>(newResource));
+
+				return newResource;
+			}
+
+			template <typename T>
+			T* CreateMesh(const std::string& name, const std::filesystem::path& path)
+			{
+				Bwt::Core::Debug::AssertFunction(std::is_base_of<IResource, T>::value); // T must inherit from IResource
+
+				auto it = resources.find(name);
+				if (it != resources.end())
+				{
+					name = GenerateUniqueAssetName(name);
+				}
+
+				T* newResource = new T(path);
+				resources.emplace(name, std::unique_ptr<IResource>(newResource));
 
 				return newResource;
 			}
@@ -81,6 +102,7 @@ namespace Bwt
 			template <typename T>
 			T* Get(const std::string& name)
 			{
+				Bwt::Core::Debug::AssertFunction(std::is_base_of<IResource, T>::value); // T must inherit from IResource
 				auto it = resources.find(name);
 				if (it != resources.end())
 				{
@@ -97,6 +119,23 @@ namespace Bwt
 			inline bool Delete(const std::string& name)
 			{
 				return resources.erase(name) > 0;
+			}
+
+		private:
+			std::string GenerateUniqueAssetName(const std::string& baseName)
+			{
+				std::string uniqueName = baseName;
+				int         counter = 1;
+
+				while (resources.find(uniqueName) != resources.end())
+				{
+					std::stringstream ss;
+					ss << baseName << "_" << counter;
+					uniqueName = ss.str();
+					++counter;
+				}
+
+				return uniqueName;
 			}
 		};
 	}
