@@ -64,5 +64,6 @@ target_link_libraries(OpenGL_Backend
         ToolBox
         Core
         Tracy
+        tinyobjloader
 )
 target_compile_definitions(OpenGL_Backend PRIVATE TRACY_ENABLE)

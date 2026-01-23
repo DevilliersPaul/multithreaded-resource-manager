@@ -25,6 +25,10 @@ add_library(ToolBox STATIC
     ToolBox3D/Source/Matrix3.cpp
     ToolBox3D/Source/Matrix4.cpp
 )
+add_library(tinyobjloader STATIC
+    tinyobjloader/tiny_obj_loader.h
+    tinyobjloader/tiny_obj_loader.cc
+)
 
 add_library(GLFW3 STATIC IMPORTED GLOBAL)
 
@@ -67,4 +71,11 @@ target_include_directories(Tracy
     INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/tracy-0.13.1/public
 )
+
+target_sources(tinyobjloader PRIVATE 
+    tinyobjloader/tiny_obj_loader.h
+    tinyobjloader/tiny_obj_loader.cc
+    )
+
+
 target_compile_definitions(Tracy PUBLIC TRACY_ENABLE)

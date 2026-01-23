@@ -3,6 +3,7 @@
 #include <sstream>
 #include <unordered_map>
 #include <Logs/Log.h>
+#include "../../../Library/tinyobjloader/tiny_obj_loader.h"
 
 using namespace Bwt::Resources;
 
@@ -12,74 +13,62 @@ bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 {
     ZoneScoped;
     LOG(logDebug, LogMesh, "Loading file : ", filepath);
-	std::ifstream file(filepath);
-	if (!file.is_open())
-		return false;
 
-	LOG(logInfo, Log, "Loading OBJ file: " + filepath.string());
+    tinyobj::attrib_t attrib;
+    std::vector<tinyobj::shape_t> shapes;
+    std::vector<tinyobj::material_t> materials;
+    std::string warn, err;
 
-	std::vector<Vector3> positions;
-	std::vector<Vector3> normals;
-	std::vector<Vector2> texcoords;
+    bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, filepath.string().c_str());
+    if (!warn.empty()) LOG(logWarning, LogMesh, warn);
+    if (!err.empty())   LOG(logError, LogMesh, err);
+    if (!ret) return false;
 
-	std::unordered_map<std::string, uint32_t> vertexMap;
-	std::string line;
-    while (std::getline(file, line)) {
-        std::istringstream iss(line);
-        std::string prefix;
-        iss >> prefix;
+    vertices.clear();
+    indices.clear();
+    std::unordered_map<int, uint32_t> vertexMap;
 
-        if (prefix == "v") {
-            Vector3 pos;
-            iss >> pos.x >> pos.y >> pos.z;
-            positions.push_back(pos);
-        }
-        else if (prefix == "vt") {
-            Vector2 uv;
-            iss >> uv.x >> uv.y;
-            texcoords.push_back(uv);
-        }
-        else if (prefix == "vn") {
-            Vector3 normal;
-            iss >> normal.x >> normal.y >> normal.z;
-            normals.push_back(normal);
-        }
-        else if (prefix == "f") {
-            std::string v[3];
-            iss >> v[0] >> v[1] >> v[2];
+    for (const auto& shape : shapes)
+    {
+        for (const auto& index : shape.mesh.indices)
+        {
+            Vertex vert;
 
-            for (int i = 0; i < 3; ++i) {
-                if (vertexMap.count(v[i]) == 0) {
-                    std::istringstream vss(v[i]);
-                    std::string posIndexStr, texIndexStr, normIndexStr;
+            // Positions
+            vert.position.x = attrib.vertices[3 * index.vertex_index + 0];
+            vert.position.y = attrib.vertices[3 * index.vertex_index + 1];
+            vert.position.z = attrib.vertices[3 * index.vertex_index + 2];
 
-                    std::getline(vss, posIndexStr, '/');
-                    std::getline(vss, texIndexStr, '/');
-                    std::getline(vss, normIndexStr, '/');
-
-                    int pi = std::stoi(posIndexStr) - 1;
-                    int ti = std::stoi(texIndexStr) - 1;
-                    int ni = std::stoi(normIndexStr) - 1;
-
-                    Vertex vert;
-                    vert.position = positions[pi];
-                    vert.textureUV = texcoords[ti];
-                    vert.normal = normals[ni];
-
-                    vertices.push_back(vert);
-                    uint32_t index = static_cast<uint32_t>(vertices.size() - 1);
-                    vertexMap[v[i]] = index;
-                }
-
-                indices.push_back(vertexMap[v[i]]);
+            // Normales
+            if (index.normal_index >= 0) {
+                vert.normal.x = attrib.normals[3 * index.normal_index + 0];
+                vert.normal.y = attrib.normals[3 * index.normal_index + 1];
+                vert.normal.z = attrib.normals[3 * index.normal_index + 2];
             }
+            else {
+                vert.normal = Vector3{ 0.0f, 0.0f, 0.0f };
+            }
+
+            // UVs
+            if (index.texcoord_index >= 0) {
+                vert.textureUV.x = attrib.texcoords[2 * index.texcoord_index + 0];
+                vert.textureUV.y = attrib.texcoords[2 * index.texcoord_index + 1];
+            }
+            else {
+                vert.textureUV = Vector2{ 0.0f, 0.0f };
+            }
+
+            vertices.push_back(vert);
+            indices.push_back(static_cast<uint32_t>(vertices.size() - 1));
         }
     }
 
+    LOG(logInfo, LogMesh, "Loaded OBJ file: " + filepath.string() + " with " +
+        std::to_string(vertices.size()) + " vertices.");
 
-    file.close();
     return true;
 }
+
 
 void Bwt::Resources::Mesh::CreateBufferForShader()
 {

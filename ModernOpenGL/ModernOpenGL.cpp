@@ -1,21 +1,8 @@
 // OpenGL_Modern.cpp : Ce fichier contient la fonction 'main'. L'exécution du programme commence et se termine à cet endroit.
 //
 
-#include <iostream>
-#include <shader.h>
-#include <application.h>
-#include "buffer.h"
-#include "Mesh.h"
-#include "ResourceManager.h"
-#include <Light.h>
-#include <glad.h>
-#include <scene.h>
 #include "pch.h"
-#include <ThreadsManager.h>
-#include <vector>
-#include <string>
-#include <future>
-#include <tracy/Tracy.hpp>
+
 
 DEFINE_LOG_CATEGORY(LogTest)
 
@@ -28,7 +15,7 @@ int main(void)
 	Bwt::Resources::Shader s{ "Assets/Shaders/Shader.vert", "Assets/Shaders/Shader.frag" };
 	app.AddShaderProgram(&s);
 
-	Bwt::Core::ThreadPool threadPool (10);
+	Bwt::Core::ThreadPool threadPool(10);
 
 	std::vector<std::string> objPaths = {
 		"Assets/Obj/indoorplant_02.obj",
@@ -142,7 +129,7 @@ int main(void)
 	myScene.AddLight(light);
 
 
-	app.Run(&myScene);
+	//app.Run(&myScene);
 	threadPool.ShutDown();
 
 	auto end = std::chrono::high_resolution_clock::now();
