@@ -3,10 +3,9 @@
 DEFINE_LOG_CATEGORY_WITH_COLOR(THREAD, Colors::RED)
 
 Bwt::Core::ThreadPool::ThreadPool(size_t num_threads)
-	: m_availableThreads(num_threads)
 {
-	if (m_availableThreads > 1000)
-		m_availableThreads = 1000;
+	if (num_threads > 1000)
+		num_threads = 1000;
 
 	std::lock_guard lock(m_mutex);
 	for (int i = 0; i < num_threads; ++i)
@@ -19,5 +18,5 @@ Bwt::Core::ThreadPool::ThreadPool(size_t num_threads)
 
 		LOG(logDebug, THREAD, "Thread ", i, " Initialized.");
 	}
-	LOG(logDebug, THREAD, "Initializing ", m_availableThreads, " threads.");
+	LOG(logDebug, THREAD, "Initializing ", num_threads, " threads.");
 }

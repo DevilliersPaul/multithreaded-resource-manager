@@ -20,15 +20,33 @@ DEFINE_LOG_CATEGORY(LogTest)
 
 int main(void)
 {
+	auto begin = std::chrono::high_resolution_clock::now();
+
+
 	Bwt::Core::Application app{ 1920, 1080, "Scene Modern OpenGL" };
 	Bwt::Resources::Shader s{ "Assets/Shaders/Shader.vert", "Assets/Shaders/Shader.frag" };
 	app.AddShaderProgram(&s);
 
-	Bwt::Core::ThreadPool threadPool;
+	Bwt::Core::ThreadPool threadPool (2);
 
 	std::vector<std::string> objPaths = {
-		"Assets/Obj/cubeTriangulate.obj",
-		"Assets/Obj/cubeTriangulate.obj"
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj",
+		"Assets/Obj/indoorplant_02.obj"
 	};
 
 	std::vector<Mesh> meshes(objPaths.size());
@@ -64,7 +82,7 @@ int main(void)
 	{
 		if (results[i].get())
 		{
-			meshes[i].CreateBufferForShader();
+			//meshes[i].CreateBufferForShader();
 		}
 	}
 
@@ -123,7 +141,12 @@ int main(void)
 	myScene.AddLight(light);
 
 
-	app.Run(&myScene);
+	/*app.Run(&myScene);*/
 	threadPool.ShutDown();
+
+	auto end = std::chrono::high_resolution_clock::now();
+	auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - begin);
+
+	std::cout << "Run time : " << elapsed.count() << " milliseconds" << std::endl;
 	return 0;
 }
