@@ -28,7 +28,7 @@ int main(void)
 	Bwt::Resources::Shader s{ "Assets/Shaders/Shader.vert", "Assets/Shaders/Shader.frag" };
 	app.AddShaderProgram(&s);
 
-	Bwt::Core::ThreadPool threadPool (2);
+	Bwt::Core::ThreadPool threadPool (10);
 
 	std::vector<std::string> objPaths = {
 		"Assets/Obj/indoorplant_02.obj",

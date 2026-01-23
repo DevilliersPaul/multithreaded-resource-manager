@@ -10,6 +10,7 @@ DEFINE_LOG_CATEGORY(LogMesh)
 
 bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 {
+    ZoneScoped;
     LOG(logDebug, LogMesh, "Loading file : ", filepath);
 	std::ifstream file(filepath);
 	if (!file.is_open())
