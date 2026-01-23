@@ -6,7 +6,6 @@
 #include <transform.h>
 #include <shader.h>
 #include <camera.h>
-
 #include <material.h>
 
 using namespace Bwt::Resources;

@@ -2,6 +2,10 @@ add_library(glm INTERFACE)
 add_library(std INTERFACE
     stb/stb_image.h
 )
+add_library(Tracy STATIC 
+tracy-0.13.1/public/TracyClient.cpp
+tracy-0.13.1/public/tracy/Tracy.hpp
+)
 add_library(ToolBox STATIC 
     ToolBox3D/Include/Vector2.h 
     ToolBox3D/Include/Vector3.h
@@ -58,3 +62,9 @@ target_include_directories(std
     INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/stb
 )
+#  Tracy
+target_include_directories(Tracy
+    INTERFACE
+        ${CMAKE_CURRENT_SOURCE_DIR}/tracy-0.13.1/public
+)
+target_compile_definitions(Tracy PUBLIC TRACY_ENABLE)

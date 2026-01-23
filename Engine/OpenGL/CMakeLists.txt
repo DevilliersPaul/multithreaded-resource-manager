@@ -63,4 +63,6 @@ target_link_libraries(OpenGL_Backend
         std
         ToolBox
         Core
+        Tracy
 )
+target_compile_definitions(OpenGL_Backend PRIVATE TRACY_ENABLE)

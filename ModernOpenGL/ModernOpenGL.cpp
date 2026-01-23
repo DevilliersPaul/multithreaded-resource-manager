@@ -15,6 +15,7 @@
 #include <vector>
 #include <string>
 #include <future>
+#include <tracy/Tracy.hpp>
 
 DEFINE_LOG_CATEGORY(LogTest)
 
@@ -82,7 +83,7 @@ int main(void)
 	{
 		if (results[i].get())
 		{
-			//meshes[i].CreateBufferForShader();
+			meshes[i].CreateBufferForShader();
 		}
 	}
 
@@ -141,7 +142,7 @@ int main(void)
 	myScene.AddLight(light);
 
 
-	/*app.Run(&myScene);*/
+	app.Run(&myScene);
 	threadPool.ShutDown();
 
 	auto end = std::chrono::high_resolution_clock::now();

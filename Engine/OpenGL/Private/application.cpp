@@ -7,11 +7,10 @@
 #include <GladInitializeFailException.h>
 
 #include <math.h>
-
 #include <Matrix4.h>
 #include <camera.h>
 #include <buffer.h>
-
+#include <tracy/Tracy.hpp>
 #include <glad.h>
 
 Bwt::LowRenderer::Camera Bwt::Core::Application::camera = { {0.f, 0.f, 3.f}, 
@@ -120,17 +119,18 @@ void Bwt::Core::Application::Run(Scene* scene)
 	while (!glfwWindowShouldClose(window))
 	{
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
+		
 		using namespace Bwt::Core::Maths;
 
 		//Matrix4 model = Matrix4::CreateTransformMatrix({ 0.f, 0.f, 0.f }, { 0.f, angle * (PI/180), 0.f}, {1.f, 1.f, 1.f});
-
+		ZoneScopedN("Frame");
 		scene->renderScene(shaderProgram, &camera, angle);
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 
 		angle+= 0.1f;
+		FrameMark;
 	}
 }
 

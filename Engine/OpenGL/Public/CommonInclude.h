@@ -19,6 +19,8 @@
 // Personal library
 #include "../../Toolbox3D/Include/Matrix4.h"
 
+#include <tracy/Tracy.hpp>
+
 // Headers Windows API
 #include <windows.h>
 

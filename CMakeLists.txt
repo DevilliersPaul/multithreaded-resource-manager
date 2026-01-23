@@ -19,10 +19,9 @@ add_executable (Main "ModernOpenGL/ModernOpenGL.cpp" "ModernOpenGL/pch.h")
 add_subdirectory ("Engine/Core")
 add_subdirectory ("Engine/OpenGL")
 add_subdirectory ("Library")
-
 target_compile_features(Main PRIVATE cxx_std_17)
 
-target_link_libraries(Main PRIVATE Core OpenGL_Backend glad GLFW3 glm std ToolBox)
+target_link_libraries(Main PRIVATE Core OpenGL_Backend glad GLFW3 glm std ToolBox Tracy)
 set_target_properties(Main PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:Main>"
 )
