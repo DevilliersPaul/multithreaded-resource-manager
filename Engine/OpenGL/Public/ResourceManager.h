@@ -15,7 +15,11 @@ namespace Bwt
 		{
 			std::map<std::string, std::unique_ptr<IResource>> resources;
 
+			static ResourceManager* m_instance;
+
 		public:
+			static ResourceManager* Instance();
+
 			ResourceManager() {};
 			~ResourceManager() {};
 			// -------------------------------------------------------------------------------- //    

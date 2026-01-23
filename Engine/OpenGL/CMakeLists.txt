@@ -40,7 +40,7 @@
     Public/Exceptions/NoProjectionMatrixException.h
     Public/Exceptions/NoShaderFoundException.h
     Public/Exceptions/WindowCreationFailException.h
- "Public/Color.h" "Private/Color.cpp")
+ "Public/Color.h" "Private/Color.cpp" "Private/ResourceManager.h")
 
 target_include_directories(OpenGL_Backend
     PUBLIC
