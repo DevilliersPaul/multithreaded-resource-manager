@@ -3,12 +3,16 @@
 #include <sstream>
 #include <unordered_map>
 #include <Logs/Log.h>
+#include <ThreadsManager.h>
 #include "../../../Library/tinyobjloader/tiny_obj_loader.h"
 
 using namespace Bwt::Resources;
 
 DEFINE_LOG_CATEGORY(LogMesh)
-
+Bwt::Resources::Mesh::Mesh(Bwt::Core::ThreadPool& pool, const std::string& path)
+{
+    pool.EnqueueTask(&Mesh::LoadFromOBJ, this, std::filesystem::path(path));
+}
 bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 {
     ZoneScoped;

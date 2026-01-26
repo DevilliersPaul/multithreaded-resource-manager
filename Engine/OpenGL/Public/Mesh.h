@@ -41,6 +41,7 @@ namespace Bwt
         public:
             Mesh() = default;
             ~Mesh() = default;
+            Mesh(Bwt::Core::ThreadPool& pool, const std::string& path);
 
             bool LoadFromOBJ(const std::filesystem::path& filepath);
             void CreateBufferForShader();
