@@ -11,9 +11,9 @@ using namespace Bwt::Resources;
 DEFINE_LOG_CATEGORY(LogMesh)
 Bwt::Resources::Mesh::Mesh(Bwt::Core::ThreadPool& pool, const std::string& path)
 {
-    pool.EnqueueTask(&Mesh::LoadFromOBJ, this, std::filesystem::path(path));
+    pool.EnqueueTask(&Mesh::LoadFromOBJ, this, path);
 }
-bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
+void Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 {
     ZoneScoped;
     LOG(logDebug, LogMesh, "Loading file : ", filepath);
@@ -26,7 +26,7 @@ bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, filepath.string().c_str());
     if (!warn.empty()) LOG(logWarning, LogMesh, warn);
     if (!err.empty())   LOG(logError, LogMesh, err);
-    if (!ret) return false;
+    if (!ret) return;
 
     vertices.clear();
     indices.clear();
@@ -70,11 +70,11 @@ bool Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
     LOG(logInfo, LogMesh, "Loaded OBJ file: " + filepath.string() + " with " +
         std::to_string(vertices.size()) + " vertices.");
 
-    return true;
+    return;
 }
 
 
-void Bwt::Resources::Mesh::CreateBufferForShader()
+void Bwt::Resources::Mesh::UploadGPU()
 {
     glCreateVertexArrays(1, &VAO);
     glCreateBuffers(1, &VBO);

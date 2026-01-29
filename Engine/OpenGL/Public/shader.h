@@ -1,12 +1,11 @@
 #pragma once
 
 #include <string>
-#include <vector>
-#include <fstream>
 #include <Matrix4.h>
 #include <Color.h>
 #include "Interface.h"
 #include <Logs/LogMacros.h>
+#include <future>
 
 DECLARE_LOG_CATEGORY_EXTERN(LogShader)
 
@@ -17,7 +16,9 @@ namespace Bwt
 		class Shader : public IResource
 		{
 		public:
-			Shader(const char* vertexShaderFilePath, const char* fragmentShaderFilePath);
+			Shader() = default;
+			void LoadShaderVertFragShader(const char* vertexShaderFilePath, const char* fragmentShaderFilePath);
+			void UploadGPU();
 			~Shader();
 			void UseShader() const;
 			void SetUniformVector2(const char* name, Vector2 value);
@@ -32,6 +33,8 @@ namespace Bwt
 
 		private:
 			int m_shaderProgram;
+			std::string vertexCode;
+			std::string fragmentCode;
 
 			std::string ExtractCode(const char* filePath);
 			void Success(unsigned int shader);

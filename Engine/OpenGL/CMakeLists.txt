@@ -29,7 +29,7 @@
     Public/material.h
     Public/Mesh.h
     Public/model.h
-    Public/ResourceManager.h
+    "Public/ResourceManager.h"
     Public/scene.h
     Public/sceneNode.h
     Public/shader.h
@@ -40,7 +40,7 @@
     Public/Exceptions/NoProjectionMatrixException.h
     Public/Exceptions/NoShaderFoundException.h
     Public/Exceptions/WindowCreationFailException.h
- "Public/Color.h" "Private/Color.cpp" "Private/ResourceManager.h")
+ "Public/Color.h" "Private/Color.cpp" "Private/ResourceManager.cpp")
 
 target_include_directories(OpenGL_Backend
     PUBLIC

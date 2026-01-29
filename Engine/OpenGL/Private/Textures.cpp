@@ -1,98 +1,249 @@
 #include <Textures.h>
+#include <CommonInclude.h>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <iostream>
 #include <stb_image.h>
 
 #include <GLFW/glfw3.h>
-#include <glad.h>
+
+#define GL_MIRROR_CLAMP_TO_EDGE_EXT 0x8743
+#define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
+#define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
 
 using namespace Bwt::Resources;
 
-Texture::Texture(std::filesystem::path const &file, const TextureParams &params) :
-    m_params(params)
-{
-	m_params.textureUnit = std::min(m_params.textureUnit, 31U);
-
-	unsigned char *data = nullptr;
-
-	std::cout << file.string();
-	if (std::filesystem::exists(file))
-	{
-		std::cout << " exists\n";
-		m_params.m_filepath = file.string();
-		try
-		{
-			stbi_set_flip_vertically_on_load(1);
-			data = stbi_load(m_params.m_filepath.c_str(), &m_params.width, &m_params.height, &m_params.component, STBI_rgb_alpha);
-			if (!data)
-			{
-				throw std::runtime_error("No File.");
-			}
-		}
-		catch (std::runtime_error)
-		{
-			std::cout << "Textures hasn't been load" << std::endl;
-			return;
-		}
-
-		// Generate & Bind image
-		glGenTextures(1, &m_params.m_textureID);
-		glBindTexture(GL_TEXTURE_2D, m_params.m_textureID);
-		glTexImage2D(GL_TEXTURE_2D, m_params.level, GL_RGBA, m_params.width, m_params.height, 0, m_params.format, m_params.type, data);
-
-		if (m_params.useMipMaps)
-		{
-			glGenerateMipmap(GL_TEXTURE_2D);        // Load the Mipmap (Reduse texture quality later)
-		}
-
-		// Image setting
-		if (m_params.useMipMaps)
-		{
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);                      // for when we are close
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);        // when we are far away
-		}
-		else if (m_params.pixelate)
-		{
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);        // for when we are close
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);         // when we are far away
-		}
-		else
-		{
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);        // for when we are close
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);        // when we are far away
-		}
-
-		//	S and T just mean U and V(or X and Y if you prefer), or in GLSL :
-		//	The GL_REPEAT mode has textures repeat when you go past(0, 0) to(1, 1) range
-		//	The GL_CLAMP_TO_EDGE mode has textures stop at the last pixel when you fall off the edge.
-		//	The GL_CLAMP and GL_CLAMP_TO_BORDER are depreciated because all texture borders must be 0 pixels, so the modes don't make sense anymore.
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, m_params.wrapMode);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, m_params.wrapMode);
-
-		glBindTexture(GL_TEXTURE_2D, 0);        // Reset le bind
-
-		if (data != nullptr)
-		{
-			stbi_image_free(data);
-			data = nullptr;
-		}
-	}
-	else
-	{
-		std::cout << " does not exist\n";
-	}
-}
-
-void Texture::Bind(unsigned int _textureUnit)
-{
-	m_params.textureUnit = _textureUnit;
-	glActiveTexture(GL_TEXTURE0 + m_params.textureUnit);
-	glBindTexture(GL_TEXTURE_2D, m_params.m_textureID);
-}
-
 Texture::~Texture()
 {
-	if (glIsTexture(m_params.m_textureID))
-		glDeleteTextures(1, &m_params.m_textureID);
+	glDeleteTextures(1, &m_textureID);
 }
+
+void Bwt::Resources::Texture::LoadTexture(std::string filePath)
+{
+	ZoneScoped;
+	data = LoadTextureData(filePath);
+	if (data)
+		m_path = filePath;
+}
+
+void Bwt::Resources::Texture::UploadGPU()
+{
+	ZoneScoped;
+	if (result.valid())
+	{
+		result.get();
+	}
+	GenereTextureID();
+	if (data)
+	{
+		UpdateTextureData(data);
+		stbi_image_free(data);
+	}
+}
+
+unsigned char* Texture::LoadTextureData(std::string filePath)
+{
+	int channel_in_file = 0;
+	int desired_channel = 4;
+
+	stbi_set_flip_vertically_on_load(1);
+	unsigned char* data = stbi_load(filePath.c_str(), &m_width, &m_height, &channel_in_file, desired_channel);
+
+	// Copy data to hdriData
+	hdriData = new float[m_width * m_height * desired_channel];
+	for (int i = 0; i < m_width * m_height * desired_channel; i++)
+	{
+		hdriData[i] = data[i];
+	}
+
+	return data;
+}
+
+void Texture::GenereTextureID()
+{
+	glGenTextures(1, &m_textureID);
+}
+
+void Texture::UpdateTextureData(const unsigned char* data)
+{
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_width, m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, (GLint)m_minificationFilter);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, (GLint)m_magnificationFilter);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, (GLint)m_wrapHorizontalParameter);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, (GLint)m_wrapVerticalParameter);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, (GLint)m_mipmapBaseLevel);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)m_mipmapMaxLevel);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_LOD, (GLint)m_mipmapMinLOD);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LOD, (GLint)m_mipmapMaxLOD);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, (GLint)m_mipmapLODBias);
+	glGenerateMipmap(GL_TEXTURE_2D);
+
+	SetAnisotropy(m_anisotropyValue);
+}
+
+void Texture::SetMipmapTexture(int level, std::string filePath)
+{
+	int channel_in_file = 0;
+	int desired_channel = 4;
+
+	int            width = 0;
+	int            height = 0;
+	unsigned char* data = stbi_load(filePath.c_str(), &width, &height, &channel_in_file, desired_channel);
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	stbi_image_free(data);
+}
+
+void Texture::Bind(int textureIndex)
+{
+	glActiveTexture(GL_TEXTURE0 + textureIndex);
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+}
+
+void Texture::Unbind(int textureIndex)
+{
+	glActiveTexture(GL_TEXTURE0 + textureIndex);
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+}
+
+void Texture::SetWrapHorizontalParameter(Wrap wrapHorizontalParameter)
+{
+	m_wrapHorizontalParameter = wrapHorizontalParameter;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, (GLint)m_wrapHorizontalParameter);
+}
+
+void Texture::SetVerticalParameter(Wrap wrapVerticalParameter)
+{
+	m_wrapVerticalParameter = wrapVerticalParameter;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, (GLint)m_wrapVerticalParameter);
+}
+
+Wrap Texture::GetHorizontalParameter() const
+{
+	return m_wrapHorizontalParameter;
+}
+
+Wrap Texture::GetVerticalParameter() const
+{
+	return m_wrapVerticalParameter;
+}
+
+void Texture::SetMinification(MinificationFilter minificationFilter)
+{
+	m_minificationFilter = minificationFilter;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, (GLint)m_minificationFilter);
+}
+
+void Texture::SetMagnification(MagnificationFilter magnificationFilter)
+{
+	m_magnificationFilter = magnificationFilter;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, (GLint)m_magnificationFilter);
+}
+
+MinificationFilter Texture::SetMinification() const
+{
+	return m_minificationFilter;
+}
+
+MagnificationFilter Texture::SetMagnification() const
+{
+	return m_magnificationFilter;
+}
+
+void Texture::SetMipmapBaseLevel(int mipmapBaseLevel)
+{
+	m_mipmapBaseLevel = mipmapBaseLevel;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, (GLint)m_mipmapBaseLevel);
+}
+
+void Texture::SetMipmapMaxLevel(int mipmapMaxLevel)
+{
+	m_mipmapMaxLevel = mipmapMaxLevel;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)m_mipmapMaxLevel);
+}
+
+void Texture::SetMipmapMinLOD(int mipmapMinLOD)
+{
+	m_mipmapMinLOD = mipmapMinLOD;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_LOD, (GLint)m_mipmapMinLOD);
+}
+
+void Texture::SetMipmapMaxLOD(int mipmapMaxLOD)
+{
+	m_mipmapMaxLOD = mipmapMaxLOD;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LOD, (GLint)m_mipmapMaxLOD);
+}
+
+void Texture::SetMipmapLODBias(int mipmapLODBias)
+{
+	m_mipmapLODBias = mipmapLODBias;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, (GLint)m_mipmapLODBias);
+}
+
+int Texture::GetMipmapBaseLevel() const
+{
+	return m_mipmapBaseLevel;
+}
+
+int Texture::GetMipmapMaxLevel() const
+{
+	return m_mipmapMaxLevel;
+}
+
+int Texture::GetMipmapMinLOD() const
+{
+	return m_mipmapMinLOD;
+}
+
+int Texture::GetMipmapMaxLOD() const
+{
+	return m_mipmapMaxLOD;
+}
+
+int Texture::GetMipmapLODBIAS() const
+{
+	return m_mipmapLODBias;
+}
+
+void Texture::SetAnisotropy(float anisotropyValue)
+{
+	float maxAnisotropy = GetMaxGPUAnisotropy();
+	m_anisotropyValue = anisotropyValue > maxAnisotropy ? maxAnisotropy : anisotropyValue;
+	glBindTexture(GL_TEXTURE_2D, m_textureID);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, m_anisotropyValue);
+}
+
+float Texture::GetAnisotropy() const
+{
+	return m_anisotropyValue;
+}
+
+float Texture::GetMaxGPUAnisotropy() const
+{
+	GLfloat maxAnisotropy;
+	glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxAnisotropy);
+	return maxAnisotropy;
+}
+
+float Texture::GetWidth() const
+{
+	return m_width;
+}
+
+float Texture::GetHeight() const
+{
+	return m_height;
+}
+

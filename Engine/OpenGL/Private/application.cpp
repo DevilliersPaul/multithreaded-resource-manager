@@ -12,6 +12,7 @@
 #include <buffer.h>
 #include <tracy/Tracy.hpp>
 #include <glad.h>
+#include <ResourceManager.h>
 
 Bwt::LowRenderer::Camera Bwt::Core::Application::camera = { {0.f, 0.f, 3.f}, 
 Matrix4::GetPerspectiveMatrix(1980.f, 1080.f, 0.001f, 100.f, 90.f) };
@@ -118,6 +119,7 @@ void Bwt::Core::Application::Run(Scene* scene)
 
 	while (!glfwWindowShouldClose(window))
 	{
+		ResourceManager::UploadRessource();
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		
 		using namespace Bwt::Core::Maths;

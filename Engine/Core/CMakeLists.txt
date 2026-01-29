@@ -6,7 +6,7 @@ add_library(Core
     Public/ThreadsManager.h
     Public/Events/Event.h
     Public/Events/EventCallback.h
- "Public/Logs/LogMacros.h" "Private/Logs/LogMacros.cpp")
+ "Public/Logs/LogMacros.h" "Private/Logs/LogMacros.cpp" "Private/ThreadWorker.cpp" "Public/ThreadWorker.h")
 
 target_include_directories(Core
     PUBLIC

@@ -1,7 +1,20 @@
 #pragma once
 
-class IResource
+#include <future>
+
+namespace Bwt
 {
-public:
-    virtual ~IResource() {}
-};
+	namespace Resources
+	{
+		class IResource
+		{
+		public:
+			virtual ~IResource() {}
+
+		protected:
+			friend class ResourceManager;
+			std::future<void> result;
+			virtual void UploadGPU() = 0;
+		};
+	}
+}

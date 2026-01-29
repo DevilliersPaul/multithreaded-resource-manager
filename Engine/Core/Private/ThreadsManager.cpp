@@ -1,4 +1,5 @@
 #include <ThreadsManager.h>
+#include <ThreadWorker.h>
 
 DEFINE_LOG_CATEGORY_WITH_COLOR(THREAD, Colors::RED)
 
@@ -19,4 +20,17 @@ Bwt::Core::ThreadPool::ThreadPool(size_t num_threads)
 		LOG(logDebug, THREAD, "Thread ", i, " Initialized.");
 	}
 	LOG(logDebug, THREAD, "Initializing ", num_threads, " threads.");
+}
+
+void Bwt::Core::ThreadPool::ShutDown()
+{
+	LOG(logDebug, THREAD, "ThreadPool asked shutdown");
+	m_shutdownRequested = true;
+	m_condition_variable.notify_all();
+
+	for (auto& t : m_threadPool) {
+		if (t && t->joinable())
+			t->join();
+	}
+	m_threadPool.clear();
 }

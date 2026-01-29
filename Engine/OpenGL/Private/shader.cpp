@@ -4,24 +4,32 @@
 #include <iostream>
 #include <NoShaderFoundException.h>
 #include <CompileShaderFailException.h>
+#include <fstream>
+#include <CommonInclude.h>
 #include <glad.h>
 
 DEFINE_LOG_CATEGORY(LogShader)
 
-Bwt::Resources::Shader::Shader(const char* vertex, const char* fragment)
+void Bwt::Resources::Shader::LoadShaderVertFragShader(const char* vertexShaderFilePath, const char* fragmentShaderFilePath)
 {
-	std::string vertexCode;
-	std::string fragmentCode;
-
+	ZoneScoped;
 	try {
-		vertexCode = ExtractCode(vertex);
-		fragmentCode = ExtractCode(fragment);
+		vertexCode = ExtractCode(vertexShaderFilePath);
+		fragmentCode = ExtractCode(fragmentShaderFilePath);
 	}
 	catch (Bwt::Core::Debug::Exception::NoShaderFoundException e)
 	{
 		std::cerr << e.message << std::endl;
 	}
+}
 
+void Bwt::Resources::Shader::UploadGPU()
+{
+	ZoneScoped;
+	if (result.valid())
+	{
+		result.get();
+	}
 	const char* v = vertexCode.c_str();
 	const char* f = fragmentCode.c_str();
 

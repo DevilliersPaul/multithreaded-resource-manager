@@ -2,48 +2,104 @@
 
 #include "Interface.h"
 
+#include <string>
 #include <glad.h>
-#include <filesystem>
+#include <future>
 
 namespace Bwt
 {
 	namespace Resources
 	{
-		struct TextureParams
+		enum class Wrap
 		{
-			std::string m_filepath;
-			int width = 0, height = 0, component = 0;
-			GLuint m_textureID = 0;
+			Repeat = GL_REPEAT,
+			ClampToEdge = GL_CLAMP_TO_EDGE,
+			ClampToBorder = GL_CLAMP_TO_BORDER,
+			MirrorRepeat = GL_MIRRORED_REPEAT,
+			MirrorClampToEdge = 0x8743,
+		};
 
-			GLint level = 0;
-			GLenum format = GL_RGBA;
-			GLenum type = GL_UNSIGNED_BYTE;
-			bool useMipMaps = false;
-			GLuint textureUnit = 0;
-			unsigned int wrapMode = GL_REPEAT;
-			bool pixelate = false;
+		enum class MinificationFilter
+		{
+			Point = GL_NEAREST,
+			Bilinear = GL_LINEAR,
+			PointMipmapPoint = GL_NEAREST_MIPMAP_NEAREST,
+			PointMipmapBilinear = GL_NEAREST_MIPMAP_LINEAR,
+			BilinearMipmapPoint = GL_LINEAR_MIPMAP_NEAREST,
+			Trilinear = GL_LINEAR_MIPMAP_LINEAR,
+		};
+
+		enum class MagnificationFilter
+		{
+			Point = GL_NEAREST,
+			Bilinear = GL_LINEAR,
 		};
 
 		class Texture : public IResource
 		{
 		public:
-			Texture(std::filesystem::path const& file, const TextureParams& params = TextureParams());
-
-			void Bind(unsigned int _textureUnit);
-
-			int Width() const { return m_params.width; }
-			int Height() const { return m_params.height; }
-			int Component() const { return m_params.component; }
-			GLuint TextureID() const { return m_params.m_textureID; }
-
-		private:
-			TextureParams m_params;
+			Texture() = default;
 			~Texture();
 
-			// Prevent copy
-			Texture(const Texture&) = delete;
-			Texture& operator=(const Texture&) = delete;
+			void LoadTexture(std::string filePath);
+			void UploadGPU() override;
 
+			void Bind(int textureIndex);
+			void Unbind(int textureIndex);
+
+			void SetWrapHorizontalParameter(Wrap wrapHorizontalParameter);
+			void SetVerticalParameter(Wrap wrapVerticalParameter);
+			Wrap GetHorizontalParameter() const;
+			Wrap GetVerticalParameter() const;
+
+			void SetMinification(MinificationFilter minificationFilter);
+			void SetMagnification(MagnificationFilter magnificationFilter);
+			void SetMipmapTexture(int level, std::string filePath);
+
+			MinificationFilter  SetMinification() const;
+			MagnificationFilter SetMagnification() const;
+
+			void SetMipmapBaseLevel(int mipmapBaseLevel);
+			void SetMipmapMaxLevel(int mipmapMaxLevel);
+			void SetMipmapMinLOD(int mipmapMinLOD);
+			void SetMipmapMaxLOD(int mipmapMaxLOD);
+			void SetMipmapLODBias(int mipmapLODBias);
+
+			int GetMipmapBaseLevel() const;
+			int GetMipmapMaxLevel() const;
+			int GetMipmapMinLOD() const;
+			int GetMipmapMaxLOD() const;
+			int GetMipmapLODBIAS() const;
+
+			void SetAnisotropy(float anisotropyValue);
+			float GetAnisotropy() const;
+			float GetMaxGPUAnisotropy() const;
+			float GetWidth() const;
+			float GetHeight() const;
+			std::string m_path;
+
+		private:
+			unsigned char* LoadTextureData(std::string filePath);
+			void GenereTextureID();
+			void UpdateTextureData(const unsigned char* data);
+
+			GLuint m_textureID;
+			int    m_width = 0;
+			int    m_height = 0;
+			int    m_mipmapBaseLevel = 0;
+			int    m_mipmapMaxLevel = 1000;
+			int    m_mipmapMinLOD = -1000;
+			int    m_mipmapMaxLOD = 1000;
+			int    m_mipmapLODBias = 0;
+			float  m_anisotropyValue = 16;
+			float* hdriData = nullptr;
+			unsigned char* data;
+			
+
+			Wrap  m_wrapHorizontalParameter = Wrap::Repeat;
+			Wrap  m_wrapVerticalParameter = Wrap::Repeat;
+			MagnificationFilter m_magnificationFilter = MagnificationFilter::Bilinear;
+			MinificationFilter  m_minificationFilter = MinificationFilter::Trilinear;
 		};
 	}
 }
