@@ -76,6 +76,7 @@ void Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 
 void Bwt::Resources::Mesh::UploadGPU()
 {
+    ZoneScoped;
     glCreateVertexArrays(1, &VAO);
     glCreateBuffers(1, &VBO);
     glCreateBuffers(1, &EBO);

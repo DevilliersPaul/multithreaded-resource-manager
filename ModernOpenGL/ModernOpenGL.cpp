@@ -16,8 +16,6 @@ int main(void)
 
 	Bwt::Core::Application app{ 1920, 1080, "Scene Modern OpenGL" };
 
-	Bwt::Core::ThreadPool threadPool(10);
-
 	std::vector<std::string> objPaths = {
 		"Assets/Obj/indoorplant_02.obj",
 		"Assets/Obj/indoorplant_02.obj",
@@ -103,7 +101,6 @@ int main(void)
 	//}
 
 	app.Run(&myScene);
-	threadPool.ShutDown();
 
 	auto end = std::chrono::high_resolution_clock::now();
 	auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - begin);

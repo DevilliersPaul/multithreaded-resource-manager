@@ -1,4 +1,4 @@
-#include "ResourceManager.h"
+﻿#include "ResourceManager.h"
 #include <Textures.h>
 #include <shader.h>
 #include <Mesh.h>
@@ -86,34 +86,40 @@ Mesh* Bwt::Resources::ResourceManager::CreateMesh(const std::string& name, const
 	resourceManager->m_uploadQueueMutex.unlock();
 	return newResource;
 }
-void Bwt::Resources::ResourceManager::UploadRessource()
+void ResourceManager::UploadRessource(size_t maxPerFrame)
 {
 	ZoneScoped;
 	ResourceManager* resourceManager = ResourceManager::Instance();
 
 	if (resourceManager->m_uploadQueue.size() == 0) return;
 
-	std::vector<size_t> removePos;
-	resourceManager->m_uploadQueueMutex.lock();
-	for (size_t i = 0 ; i < resourceManager->m_uploadQueue.size(); ++i)
+	// how much upload per Frame
+	for (size_t i = 0; i < maxPerFrame; ++i)
 	{
-		if (!resourceManager->m_uploadQueue[i]->result.valid())
+		IResource* res = nullptr;
+		resourceManager->m_uploadQueueMutex.lock();
+		for (size_t i = 0; i < resourceManager->m_uploadQueue.size(); ++i)
 		{
-			removePos.push_back(i);
-			continue;
-		}
-		if (resourceManager->m_uploadQueue[i]->result.wait_for(std::chrono::nanoseconds(0)) == std::future_status::ready)
-		{
-			resourceManager->m_uploadQueue[i]->UploadGPU();
-			removePos.push_back(i);
-		}
-	}
+			res = resourceManager->m_uploadQueue[i];
 
-	for (size_t i = removePos.size(); i > 0; --i)
-	{
-		remove(resourceManager->m_uploadQueue, removePos[i - 1]);
-	}
-	resourceManager->m_uploadQueueMutex.unlock();
+			if (!res->result.valid())
+			{
+				remove(resourceManager->m_uploadQueue, i);
+				continue;
+			}
 
-	LOG(logInfo, LogResourceManager, removePos.size(), " element uploaded");
+			if (res->result.wait_for(std::chrono::nanoseconds(0)) == std::future_status::ready)
+			{
+				remove(resourceManager->m_uploadQueue, i);
+				break;
+			}
+		}
+		resourceManager->m_uploadQueueMutex.unlock();
+
+		if (res)
+			res->UploadGPU();
+		else
+			break;
+	}
 }
+

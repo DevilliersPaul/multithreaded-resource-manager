@@ -23,6 +23,7 @@ namespace Bwt
 			std::map<std::string, std::unique_ptr<IResource>> resources;
 			std::mutex m_uploadQueueMutex;
 			std::vector<IResource*> m_uploadQueue;
+			
 
 			static ResourceManager* m_instance;
 
@@ -75,7 +76,7 @@ namespace Bwt
 
 			static Mesh* CreateMesh(const std::string& name, const std::string& path);
 
-			static void UploadRessource();
+			static void UploadRessource(size_t maxPerFrame = 2);
 
 
 			/// <summary>
@@ -86,19 +87,18 @@ namespace Bwt
 			template <typename T>
 			static T* Get(const std::string& name)
 			{
-				Bwt::Core::Debug::AssertFunction(std::is_base_of<IResource, T>::value); // T must inherit from IResource
-
+				if (!std::is_base_of_v<IResource, T>) return nullptr;// T must inherit from IResource
 				ResourceManager* resourceManager = ResourceManager::Instance();
 
 				auto it = resourceManager->resources.find(name);
 				if (it != resourceManager->resources.end())
 				{
-					IResource* resource = it->second.get();
+					T* resource = static_cast<T*>(it->second.get());
 					if (resource->result.valid())
 					{
 						resource->result.get();
 					}
-					return dynamic_cast<T*>(it->second.get());
+					return resource;
 				}
 				return nullptr;
 			}
