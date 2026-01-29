@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <Logs/Log.h>
 #include <ThreadsManager.h>
+#include <ResourceManager.h>
 #include "../../../Library/tinyobjloader/tiny_obj_loader.h"
 
 using namespace Bwt::Resources;
@@ -70,6 +71,7 @@ void Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
     LOG(logInfo, LogMesh, "Loaded OBJ file: " + filepath.string() + " with " +
         std::to_string(vertices.size()) + " vertices.");
 
+    ResourceManager::Instance()->PushUploadQueue(this);
     return;
 }
 

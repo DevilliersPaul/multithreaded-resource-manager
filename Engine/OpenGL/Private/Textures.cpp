@@ -11,6 +11,8 @@
 #define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
 #define GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT 0x84FF
 
+#include <ResourceManager.h>
+
 using namespace Bwt::Resources;
 
 Texture::~Texture()
@@ -24,6 +26,8 @@ void Bwt::Resources::Texture::LoadTexture(std::string filePath)
 	data = LoadTextureData(filePath);
 	if (data)
 		m_path = filePath;
+
+	ResourceManager::Instance()->PushUploadQueue(this);
 }
 
 void Bwt::Resources::Texture::UploadGPU()

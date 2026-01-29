@@ -34,10 +34,6 @@ Texture* Bwt::Resources::ResourceManager::CreateTexture(const std::string& name,
 
 	resourceManager->resources.emplace(newAssetName, std::unique_ptr<IResource>(newResource));
 
-	resourceManager->m_uploadQueueMutex.lock();
-	resourceManager->m_uploadQueue.push_back(newResource);
-	resourceManager->m_uploadQueueMutex.unlock();
-
 	return newResource;
 }
 
@@ -55,10 +51,6 @@ Shader* Bwt::Resources::ResourceManager::CreateShader(const std::string& name, c
 	newResource->result = resourceManager->m_threadpool->EnqueueTask(&Shader::LoadShaderVertFragShader, newResource, pathVertex.c_str(), pathFrag.c_str());
 
 	resourceManager->resources.emplace(newAssetName, std::unique_ptr<IResource>(newResource));
-
-	resourceManager->m_uploadQueueMutex.lock();
-	resourceManager->m_uploadQueue.push_back(newResource);
-	resourceManager->m_uploadQueueMutex.unlock();
 
 	return newResource;
 }
@@ -81,9 +73,6 @@ Mesh* Bwt::Resources::ResourceManager::CreateMesh(const std::string& name, const
 	newResource->result = resourceManager->m_threadpool->EnqueueTask(&Mesh::LoadFromOBJ, newResource, path);
 	resourceManager->resources.emplace(newAssetName, std::unique_ptr<IResource>(newResource));
 
-	resourceManager->m_uploadQueueMutex.lock();
-	resourceManager->m_uploadQueue.push_back(newResource);
-	resourceManager->m_uploadQueueMutex.unlock();
 	return newResource;
 }
 void ResourceManager::UploadRessource(size_t maxPerFrame)

@@ -20,10 +20,12 @@ namespace Bwt
 
 		class ResourceManager
 		{
+			friend class IResource;
+
 			std::map<std::string, std::unique_ptr<IResource>> resources;
 			std::mutex m_uploadQueueMutex;
 			std::vector<IResource*> m_uploadQueue;
-			
+
 
 			static ResourceManager* m_instance;
 
@@ -140,6 +142,14 @@ namespace Bwt
 				std::vector<T>::iterator it = vec.begin();
 				std::advance(it, pos);
 				vec.erase(it);
+			}
+
+		public:
+			void PushUploadQueue(IResource* resource)
+			{
+				m_uploadQueueMutex.lock();
+				m_uploadQueue.push_back(resource);
+				m_uploadQueueMutex.unlock();
 			}
 		};
 	}

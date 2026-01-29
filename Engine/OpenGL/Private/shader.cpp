@@ -1,5 +1,5 @@
 #include "shader.h"
-
+#include <ResourceManager.h>
 #include <sstream>
 #include <iostream>
 #include <NoShaderFoundException.h>
@@ -16,6 +16,8 @@ void Bwt::Resources::Shader::LoadShaderVertFragShader(const char* vertexShaderFi
 	try {
 		vertexCode = ExtractCode(vertexShaderFilePath);
 		fragmentCode = ExtractCode(fragmentShaderFilePath);
+
+		ResourceManager::Instance()->PushUploadQueue(this);
 	}
 	catch (Bwt::Core::Debug::Exception::NoShaderFoundException e)
 	{
