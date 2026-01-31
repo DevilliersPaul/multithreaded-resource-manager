@@ -3,8 +3,9 @@
 #include <shader.h>
 #include <Mesh.h>
 #include <CommonInclude.h>
+#include <sstream>
 
-DEFINE_LOG_CATEGORY_WITH_COLOR(LogResourceManager)
+DEFINE_LOG_CATEGORY(LogResourceManager)
 
 using namespace Bwt::Resources;
 
@@ -37,7 +38,7 @@ Texture* Bwt::Resources::ResourceManager::CreateTexture(const std::string& name,
 	return newResource;
 }
 
-Shader* Bwt::Resources::ResourceManager::CreateShader(const std::string& name, const std::string& pathFrag, const std::string& pathVertex)
+Shader* Bwt::Resources::ResourceManager::CreateShader(const std::string& name, const char* pathFrag, const char* pathVertex)
 {
 	ZoneScoped;
 	ResourceManager* resourceManager = ResourceManager::Instance();
@@ -48,7 +49,7 @@ Shader* Bwt::Resources::ResourceManager::CreateShader(const std::string& name, c
 		newAssetName = resourceManager->GenerateUniqueAssetName(name);
 	}
 	Shader* newResource = new Shader();
-	newResource->result = resourceManager->m_threadpool->EnqueueTask(&Shader::LoadShaderVertFragShader, newResource, pathVertex.c_str(), pathFrag.c_str());
+	newResource->result = resourceManager->m_threadpool->EnqueueTask(&Shader::LoadShaderVertFragShader, newResource, pathVertex, pathFrag);
 
 	resourceManager->resources.emplace(newAssetName, std::unique_ptr<IResource>(newResource));
 
@@ -57,8 +58,6 @@ Shader* Bwt::Resources::ResourceManager::CreateShader(const std::string& name, c
 
 Mesh* Bwt::Resources::ResourceManager::CreateMesh(const std::string& name, const std::string& path)
 {
-	//Bwt::Core::Debug::AssertFunction(std::is_base_of<IResource, T>::value); // T must inherit from IResource
-
 	ZoneScoped;
 	ResourceManager* resourceManager = ResourceManager::Instance();
 	std::string    newAssetName = name;
@@ -91,7 +90,7 @@ void ResourceManager::UploadRessource(size_t maxPerFrame)
 		{
 			res = resourceManager->m_uploadQueue[i];
 
-			if (!res->result.valid())
+			if (!res->result.valid() || res->status == Status::Finish)
 			{
 				remove(resourceManager->m_uploadQueue, i);
 				continue;
@@ -110,5 +109,28 @@ void ResourceManager::UploadRessource(size_t maxPerFrame)
 		else
 			break;
 	}
+}
+
+std::string Bwt::Resources::ResourceManager::GenerateUniqueAssetName(const std::string& baseName)
+{
+	std::string uniqueName = baseName;
+	int         counter = 1;
+
+	while (resources.find(uniqueName) != resources.end())
+	{
+		std::stringstream ss;
+		ss << baseName << "_" << counter;
+		uniqueName = ss.str();
+		++counter;
+	}
+
+	return uniqueName;
+}
+
+void Bwt::Resources::ResourceManager::PushUploadQueue(IResource* resource)
+{
+	m_uploadQueueMutex.lock();
+	m_uploadQueue.push_back(resource);
+	m_uploadQueueMutex.unlock();
 }
 

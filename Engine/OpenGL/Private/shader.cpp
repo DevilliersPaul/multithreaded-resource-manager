@@ -13,10 +13,11 @@ DEFINE_LOG_CATEGORY(LogShader)
 void Bwt::Resources::Shader::LoadShaderVertFragShader(const char* vertexShaderFilePath, const char* fragmentShaderFilePath)
 {
 	ZoneScoped;
+	status == Status::Loading;
 	try {
 		vertexCode = ExtractCode(vertexShaderFilePath);
 		fragmentCode = ExtractCode(fragmentShaderFilePath);
-
+		status == Status::CPU_Only;
 		ResourceManager::Instance()->PushUploadQueue(this);
 	}
 	catch (Bwt::Core::Debug::Exception::NoShaderFoundException e)
@@ -28,10 +29,6 @@ void Bwt::Resources::Shader::LoadShaderVertFragShader(const char* vertexShaderFi
 void Bwt::Resources::Shader::UploadGPU()
 {
 	ZoneScoped;
-	if (result.valid())
-	{
-		result.get();
-	}
 	const char* v = vertexCode.c_str();
 	const char* f = fragmentCode.c_str();
 
@@ -56,7 +53,7 @@ void Bwt::Resources::Shader::UploadGPU()
 	glAttachShader(m_shaderProgram, vertexShader);
 	glAttachShader(m_shaderProgram, fragmentShader);
 	glLinkProgram(m_shaderProgram);
-
+	status == Status::Finish;
 }
 
 void Bwt::Resources::Shader::UseShader() const

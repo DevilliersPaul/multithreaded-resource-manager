@@ -5,6 +5,7 @@
 #include <string>
 #include <glad.h>
 #include <future>
+#include <Logs/LogMacros.h>
 
 namespace Bwt
 {

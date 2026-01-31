@@ -14,6 +14,7 @@ namespace Bwt
 {
 	namespace Resources
 	{
+		// Forward declaration
 		class Shader;
 		class Mesh;
 		class Texture;
@@ -22,10 +23,9 @@ namespace Bwt
 		{
 			friend class IResource;
 
-			std::map<std::string, std::unique_ptr<IResource>> resources;
-			std::mutex m_uploadQueueMutex;
-			std::vector<IResource*> m_uploadQueue;
-
+			std::map<std::string, std::unique_ptr<IResource>> resources; // All resource
+			std::mutex m_uploadQueueMutex; 
+			std::vector<IResource*> m_uploadQueue; // Uploaded queue called every frame
 
 			static ResourceManager* m_instance;
 
@@ -44,40 +44,34 @@ namespace Bwt
 			// -------------------------------------------------------------------------------- //
 
 			/// <summary>
-			/// Create a resource from the template and add in the list by the name.
+			/// Create a Texture
 			/// </summary>
-			/// <param name="name"> : Name of the resource in string.</param>
-			/// <returns> Return an reference of the instance after creation.</returns>
-			//template <typename T>
-			//T* Create(const std::string& name)
-			//{
-			//	Bwt::Core::Debug::AssertFunction(std::is_base_of<IResource, T>::value); // T must inherit from IResource
-
-			//	auto it = resources.find(name);
-			//	if (it != resources.end())
-			//	{
-			//		resources.erase(it);
-			//	}
-
-			//	T* newResource = new T();
-			//	resources[name] = std::unique_ptr<IResource>(newResource);
-
-			//	return newResource;
-			//}
-
-			/// <summary>
-			/// Create a Texture from the template and add in the list by the name.
-			/// </summary>
-			/// <param name="name"> : Name of the resource in string.</param>
-			/// <param name="path"> : The path of the resource in filesystem::path.</param>
-			/// <param name="params"> : Optional parameter if you want personalised it resource.</param>
-			/// <returns>Return an reference of the instance after creation.</returns>
+			/// <param name="name">Name given</param>
+			/// <param name="path">File Path</param>
+			/// <returns>Texture pointer</returns>
 			static Texture* CreateTexture(const std::string& name, const std::string& path);
 
-			static Shader* CreateShader(const std::string& name, const std::string& pathFrag, const std::string& pathVertex);
+			/// <summary>
+			/// Create a Shader
+			/// </summary>
+			/// <param name="name">Name given</param>
+			/// <param name="pathFrag">Fragment file path</param>
+			/// <param name="pathVertex">Vertex file path</param>
+			/// <returns>Shader pointer</returns>
+			static Shader* CreateShader(const std::string& name, const  const char* pathFrag, const  const char* pathVertex);
 
+			/// <summary>
+			/// Create a Mesh
+			/// </summary>
+			/// <param name="name">Name given</param>
+			/// <param name="path">File path</param>
+			/// <returns>Mesh pointer</returns>
 			static Mesh* CreateMesh(const std::string& name, const std::string& path);
 
+			/// <summary>
+			/// Called very frame at the beginning of the loop
+			/// </summary>
+			/// <param name="maxPerFrame">max uploaded Resource to the GPU in each frame</param>
 			static void UploadRessource(size_t maxPerFrame = 2);
 
 
@@ -90,6 +84,9 @@ namespace Bwt
 			static T* Get(const std::string& name)
 			{
 				if (!std::is_base_of_v<IResource, T>) return nullptr;// T must inherit from IResource
+
+				ZoneScoped;
+
 				ResourceManager* resourceManager = ResourceManager::Instance();
 
 				auto it = resourceManager->resources.find(name);
@@ -100,6 +97,7 @@ namespace Bwt
 					{
 						resource->result.get();
 					}
+					it->second.get()->UploadGPU();
 					return resource;
 				}
 				return nullptr;
@@ -116,26 +114,22 @@ namespace Bwt
 			}
 
 		private:
-			std::string GenerateUniqueAssetName(const std::string& baseName)
-			{
-				std::string uniqueName = baseName;
-				int         counter = 1;
-
-				while (resources.find(uniqueName) != resources.end())
-				{
-					std::stringstream ss;
-					ss << baseName << "_" << counter;
-					uniqueName = ss.str();
-					++counter;
-				}
-
-				return uniqueName;
-			}
+			/// <summary>
+			/// Generate a Unique name
+			/// </summary>
+			/// <param name="baseName">Original name</param>
+			/// <returns>New name exemple : (enter)resourceName -> (OutPut) resourceName_1 </returns>
+			std::string GenerateUniqueAssetName(const std::string& baseName);
 
 			// Source - https://stackoverflow.com/a
 			// Posted by Max, modified by community. See post 'Timeline' for change history
 			// Retrieved 2026-01-28, License - CC BY-SA 4.0
 
+			/// <summary>
+			/// Remove an element from a vector list
+			/// </summary>
+			/// <param name="vec">the vector </param>
+			/// <param name="pos">the index of the element need to be removed</param>
 			template <typename T>
 			static void remove(std::vector<T>& vec, std::size_t pos)
 			{
@@ -145,12 +139,11 @@ namespace Bwt
 			}
 
 		public:
-			void PushUploadQueue(IResource* resource)
-			{
-				m_uploadQueueMutex.lock();
-				m_uploadQueue.push_back(resource);
-				m_uploadQueueMutex.unlock();
-			}
+			/// <summary>
+			/// Need to be add at the end of each fonction load
+			/// </summary>
+			/// <param name="resource">resource need to be added in the queue</param>
+			void PushUploadQueue(IResource* resource);
 		};
 	}
 }

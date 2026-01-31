@@ -18,6 +18,7 @@ void Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 {
     ZoneScoped;
     LOG(logDebug, LogMesh, "Loading file : ", filepath);
+    status == Status::Loading;
 
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
@@ -70,7 +71,7 @@ void Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 
     LOG(logInfo, LogMesh, "Loaded OBJ file: " + filepath.string() + " with " +
         std::to_string(vertices.size()) + " vertices.");
-
+    status == Status::CPU_Only;
     ResourceManager::Instance()->PushUploadQueue(this);
     return;
 }
@@ -104,6 +105,7 @@ void Bwt::Resources::Mesh::UploadGPU()
     glEnableVertexAttribArray(2);
 
     glBindVertexArray(0);
+    status == Status::Finish;
 }
 
 void Bwt::Resources::Mesh::Draw()

@@ -1,7 +1,7 @@
 #include <ThreadsManager.h>
 #include <ThreadWorker.h>
 
-DEFINE_LOG_CATEGORY_WITH_COLOR(THREAD, Colors::RED)
+DEFINE_LOG_CATEGORY(THREAD)
 
 Bwt::Core::ThreadPool::ThreadPool(size_t num_threads)
 {

@@ -23,26 +23,30 @@ Texture::~Texture()
 void Bwt::Resources::Texture::LoadTexture(std::string filePath)
 {
 	ZoneScoped;
+	status = Status::Loading;
 	data = LoadTextureData(filePath);
 	if (data)
+	{
 		m_path = filePath;
+		ResourceManager::Instance()->PushUploadQueue(this);
+	}
+	else
+	{
+		//LOG(logWarning,logtexteu)
+	}
 
-	ResourceManager::Instance()->PushUploadQueue(this);
 }
 
 void Bwt::Resources::Texture::UploadGPU()
 {
 	ZoneScoped;
-	if (result.valid())
-	{
-		result.get();
-	}
 	GenereTextureID();
 	if (data)
 	{
 		UpdateTextureData(data);
 		stbi_image_free(data);
 	}
+	status == Status::Finish;
 }
 
 unsigned char* Texture::LoadTextureData(std::string filePath)
@@ -59,7 +63,7 @@ unsigned char* Texture::LoadTextureData(std::string filePath)
 	{
 		hdriData[i] = data[i];
 	}
-
+	status = Status::CPU_Only;
 	return data;
 }
 

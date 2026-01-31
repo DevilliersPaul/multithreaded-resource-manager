@@ -46,17 +46,18 @@ int main(void)
 	//// Create texture
 	for (int i = 0; i < texturePaths.size(); i++)
 	{
-		ResourceManager::CreateTexture("Texture_" + i, texturePaths[i]);
+		ResourceManager::CreateTexture("Texture", texturePaths[i]);
 	}
 
 	for (int i = 0; i < objPaths.size(); i++)
 	{
-		ResourceManager::CreateMesh("Mesh_" + i, objPaths[i]);
+		ResourceManager::CreateMesh("Mesh", objPaths[i]);
 	}
-	ResourceManager::CreateShader("defaultShader", "Assets/Shaders/Shader.vert", "Assets/Shaders/Shader.frag");
+	ResourceManager::CreateShader("defaultShader","Assets/Shaders/Shader.frag", "Assets/Shaders/Shader.vert");
 
-	//Texture* texture = ResourceManager::Get<Bwt::Resources::Texture>("TestTexture");
+	Texture* texture = ResourceManager::Get<Bwt::Resources::Texture>("Texture");
 	Shader* shader = ResourceManager::Get<Bwt::Resources::Shader>("defaultShader");
+	Mesh* mesh = ResourceManager::Get<Bwt::Resources::Mesh>("Mesh");
 	app.AddShaderProgram(shader);
 	//for (size_t i = 0; i < results.size(); ++i)
 	//{
@@ -67,16 +68,21 @@ int main(void)
 	//}
 
 	// Bind
-	//texture->Bind(0);
+	texture->Bind(0);
 	shader->SetUniformInt("gSampler", 0);
 
 	//for (size_t i = 0; i < meshes.size(); ++i)
 	//{
 	//	meshes[i].pTexture = texture;
 	//}
+	mesh->pTexture = texture;
+	
 
 	//std::vector<Model> models;
 	//models.reserve(meshes.size());
+
+	Model model({ 0.f, 0.f, 0.f }, mesh, { 1.f, 1.f, 1.f });
+
 
 	//for (size_t i = 0; i < meshes.size(); ++i)
 	//{
@@ -99,6 +105,7 @@ int main(void)
 	//{
 	//	myScene.Add(&models[i]);
 	//}
+	myScene.Add(&model);
 
 	app.Run(&myScene);
 
