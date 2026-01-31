@@ -18,7 +18,6 @@ void Bwt::Resources::Shader::LoadShaderVertFragShader(const char* vertexShaderFi
 		vertexCode = ExtractCode(vertexShaderFilePath);
 		fragmentCode = ExtractCode(fragmentShaderFilePath);
 		status == Status::CPU_Only;
-		ResourceManager::Instance()->PushUploadQueue(this);
 	}
 	catch (Bwt::Core::Debug::Exception::NoShaderFoundException e)
 	{

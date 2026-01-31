@@ -28,7 +28,6 @@ void Bwt::Resources::Texture::LoadTexture(std::string filePath)
 	if (data)
 	{
 		m_path = filePath;
-		ResourceManager::Instance()->PushUploadQueue(this);
 	}
 	else
 	{

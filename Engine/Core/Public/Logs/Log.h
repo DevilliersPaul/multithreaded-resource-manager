@@ -49,20 +49,21 @@ namespace Logger
 {
 	static std::mutex logMutex;
 
-	static const char* GetTimeString()
+	inline std::string GetTimeString()
 	{
-		char timeStr[16];
-
 		auto now = std::chrono::system_clock::now();
-		auto t = std::chrono::system_clock::to_time_t(now);
+		auto in_time_t = std::chrono::system_clock::to_time_t(now);
 
 		std::tm buf;
 #ifdef _WIN32
-		localtime_s(&buf, &t);
+		localtime_s(&buf, &in_time_t);
 #else
-		localtime_r(&t, &buf);
+		localtime_r(&in_time_t, &buf);
 #endif
+
+		char timeStr[16];
 		std::strftime(timeStr, sizeof(timeStr), "%H:%M:%S", &buf);
+
 		return timeStr;
 	}
 

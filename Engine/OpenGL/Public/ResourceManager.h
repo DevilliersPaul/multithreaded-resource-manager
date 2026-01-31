@@ -36,9 +36,11 @@ namespace Bwt
 
 			ResourceManager()
 			{
-				m_threadpool = new Bwt::Core::ThreadPool(10);
+				m_threadpool = new Bwt::Core::ThreadPool(1);
 			}
-			~ResourceManager() {};
+			~ResourceManager() {
+				m_threadpool->ShutDown();
+			};
 			// -------------------------------------------------------------------------------- //    
 			// Basic Constructor 
 			// -------------------------------------------------------------------------------- //
@@ -138,9 +140,8 @@ namespace Bwt
 				vec.erase(it);
 			}
 
-		public:
 			/// <summary>
-			/// Need to be add at the end of each fonction load
+			/// Add resource in upload queue
 			/// </summary>
 			/// <param name="resource">resource need to be added in the queue</param>
 			void PushUploadQueue(IResource* resource);

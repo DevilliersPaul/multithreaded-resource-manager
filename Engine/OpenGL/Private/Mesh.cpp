@@ -72,7 +72,6 @@ void Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
     LOG(logInfo, LogMesh, "Loaded OBJ file: " + filepath.string() + " with " +
         std::to_string(vertices.size()) + " vertices.");
     status == Status::CPU_Only;
-    ResourceManager::Instance()->PushUploadQueue(this);
     return;
 }
 

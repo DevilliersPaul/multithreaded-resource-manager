@@ -124,7 +124,7 @@ void Bwt::Core::Application::Run(Scene* scene)
 		
 		using namespace Bwt::Core::Maths;
 
-		//Matrix4 model = Matrix4::CreateTransformMatrix({ 0.f, 0.f, 0.f }, { 0.f, angle * (PI/180), 0.f}, {1.f, 1.f, 1.f});
+		Matrix4 model = Matrix4::CreateTransformMatrix({ 0.f, 0.f, 0.f }, { 0.f, angle * (PI/180), 0.f}, {1.f, 1.f, 1.f});
 		
 		scene->renderScene(shaderProgram, &camera, angle);
 
