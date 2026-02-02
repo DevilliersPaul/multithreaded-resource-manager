@@ -11,6 +11,9 @@ DEFINE_LOG_CATEGORY(LogTest)
 
 int main(void)
 {
+	LogTest.Enabled = false;
+	THREAD.Enabled = false;
+	LogMesh.Enabled = false;
 	auto begin = std::chrono::high_resolution_clock::now();
 
 
@@ -18,6 +21,7 @@ int main(void)
 	bool restart = true;
 	while (restart)
 	{
+
 
 		std::vector<std::string> objPaths = {
 			"Assets/Obj/indoorplant_02.obj",
@@ -62,38 +66,14 @@ int main(void)
 		Shader* shader = ResourceManager::Get<Bwt::Resources::Shader>("defaultShader");
 		Mesh* mesh = ResourceManager::Get<Bwt::Resources::Mesh>("Mesh");
 		app.AddShaderProgram(shader);
-		//for (size_t i = 0; i < results.size(); ++i)
-		//{
-		//	if (results[i].get())
-		//	{
-		//		meshes[i].CreateBufferForShader();
-		//	}
-		//}
 
-		// Bind
 		texture->Bind(0);
 		shader->SetUniformInt("gSampler", 0);
 
-		//for (size_t i = 0; i < meshes.size(); ++i)
-		//{
-		//	meshes[i].pTexture = texture;
-		//}
 		mesh->pTexture = texture;
-
-
-		//std::vector<Model> models;
-		//models.reserve(meshes.size());
 
 		Model model({ 0.f, 0.f, 0.f }, mesh, { 1.f, 1.f, 1.f });
 
-
-		//for (size_t i = 0; i < meshes.size(); ++i)
-		//{
-		//	Vector3 position = { 0.f, 0.f, 0.f };
-		//	Vector3 scale = { 1.f + (float)i * 4.f, 1.f + (float)i * 4.f, 1.f + (float)i * 4.f };//seulement change scale et pas pos sinon :(
-
-		//	models.emplace_back(position, &meshes[i], scale);
-		//}
 		PointLight light{};
 		light.position = { 1.5f, 2.0f, 0.f };
 		light.colorLight = { 1.f, 1.f, 1.f };
@@ -104,10 +84,6 @@ int main(void)
 
 		Scene myScene{};
 		myScene.AddLight(light);
-		//for (size_t i = 0; i < models.size(); ++i)
-		//{
-		//	myScene.Add(&models[i]);
-		//}
 		myScene.Add(&model);
 
 		restart = app.Run(&myScene);

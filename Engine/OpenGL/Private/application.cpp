@@ -121,7 +121,7 @@ void Bwt::Core::Application::scroll_callback(GLFWwindow* window, double xoffset,
 bool Bwt::Core::Application::Run(Scene* scene)
 {
 	float angle = 0.f;
-
+	m_restartRequested = false;
 	while (!glfwWindowShouldClose(window) && !m_restartRequested)
 	{
 		ResourceManager::UploadRessource();
