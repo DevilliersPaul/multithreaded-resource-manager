@@ -2,6 +2,7 @@
 
 #include <exception>
 #include <iostream>
+#include <cstdlib>
 
 #include <WindowCreationFailException.h>
 #include <GladInitializeFailException.h>
@@ -67,7 +68,6 @@ void Bwt::Core::Application::RemoveShaderProgram(Bwt::Resources::Shader* shader)
 {
 	shaderProgram = nullptr;
 }
-
 void Bwt::Core::Application::key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
 	if (key == GLFW_KEY_W && (action == GLFW_REPEAT || action == GLFW_PRESS))
@@ -103,6 +103,11 @@ void Bwt::Core::Application::key_callback(GLFWwindow* window, int key, int scanc
 	{
 		camera.Rotate({ 0.f, -camera.speedRotation, 0.f });
 	}
+	if (key == GLFW_KEY_ESCAPE && (action == GLFW_PRESS)) 
+	{
+		std::exit(0);
+	}
+
 }
 
 void Bwt::Core::Application::scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
@@ -113,11 +118,11 @@ void Bwt::Core::Application::scroll_callback(GLFWwindow* window, double xoffset,
 	}
 }
 
-void Bwt::Core::Application::Run(Scene* scene)
+bool Bwt::Core::Application::Run(Scene* scene)
 {
 	float angle = 0.f;
 
-	while (!glfwWindowShouldClose(window))
+	while (!glfwWindowShouldClose(window) && !m_restartRequested)
 	{
 		ResourceManager::UploadRessource();
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -127,13 +132,18 @@ void Bwt::Core::Application::Run(Scene* scene)
 		Matrix4 model = Matrix4::CreateTransformMatrix({ 0.f, 0.f, 0.f }, { 0.f, angle * (PI/180), 0.f}, {1.f, 1.f, 1.f});
 		
 		scene->renderScene(shaderProgram, &camera, angle);
-
+		if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
+		{
+			RequestRestart();
+		}
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 
 		angle+= 0.1f;
 		FrameMark;
+		
 	}
+	return m_restartRequested;
 }
 
 void Bwt::Core::Application::InitializeGladLibrary()
