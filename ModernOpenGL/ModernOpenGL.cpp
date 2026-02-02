@@ -11,9 +11,9 @@ DEFINE_LOG_CATEGORY(LogTest)
 
 int main(void)
 {
-	LogTest.Enabled = false;
-	THREAD.Enabled = false;
-	LogMesh.Enabled = false;
+	//LogTest.Enabled = false;
+	//THREAD.Enabled = false;
+	//LogMesh.Enabled = false;
 	auto begin = std::chrono::high_resolution_clock::now();
 
 
@@ -21,7 +21,7 @@ int main(void)
 	bool restart = true;
 	while (restart)
 	{
-
+		ResourceManager::Instance()->Init(10);
 
 		std::vector<std::string> objPaths = {
 			"Assets/Obj/indoorplant_02.obj",

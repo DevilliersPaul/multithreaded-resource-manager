@@ -12,7 +12,7 @@ using namespace Bwt::Resources;
 DEFINE_LOG_CATEGORY(LogMesh)
 Bwt::Resources::Mesh::Mesh(Bwt::Core::ThreadPool& pool, const std::string& path)
 {
-    pool.EnqueueTask(&Mesh::LoadFromOBJ, this, path);
+    pool.EnqueueTask(Bwt::Core::JobPriority::Normal ,&Mesh::LoadFromOBJ, this, path);
 }
 void Mesh::LoadFromOBJ(const std::filesystem::path& filepath)
 {

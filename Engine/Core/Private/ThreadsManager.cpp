@@ -3,7 +3,7 @@
 
 DEFINE_LOG_CATEGORY(THREAD)
 
-Bwt::Core::ThreadPool::ThreadPool(size_t num_threads)
+Bwt::Core::ThreadPool::ThreadPool(size_t num_threads, bool priorityEnabled)
 {
 	if (num_threads > 1000)
 		num_threads = 1000;
@@ -11,7 +11,7 @@ Bwt::Core::ThreadPool::ThreadPool(size_t num_threads)
 	std::lock_guard lock(m_mutex);
 	for (int i = 0; i < num_threads; ++i)
 	{
-		auto worker = std::make_shared<ThreadWorker>(i, this);
+		auto worker = std::make_shared<ThreadWorker>(i, this, priorityEnabled);
 
 		std::thread t([worker]() { worker->Work(); }); // shared_ptr
 
@@ -33,4 +33,5 @@ void Bwt::Core::ThreadPool::ShutDown()
 			t->join();
 	}
 	m_threadPool.clear();
+	m_queues.clear();
 }

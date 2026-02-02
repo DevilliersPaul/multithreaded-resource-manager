@@ -23,7 +23,7 @@ namespace Bwt
 		{
 			friend class IResource;
 
-			std::map<std::string, std::unique_ptr<IResource>> resources; // All resource
+			std::map<std::string, std::pair<std::unique_ptr<IResource>, std::shared_ptr<Bwt::Core::Job>>> m_resources; // All resource
 			std::mutex m_uploadQueueMutex; 
 			std::vector<IResource*> m_uploadQueue; // Uploaded queue called every frame
 
@@ -36,12 +36,13 @@ namespace Bwt
 
 			static void Clear();
 
-			ResourceManager()
+			void Init(int thread);
+
+			ResourceManager() = default;
+			~ResourceManager() 
 			{
-				m_threadpool = new Bwt::Core::ThreadPool(1);
-			}
-			~ResourceManager() {
-				m_threadpool->ShutDown();
+				if (m_threadpool)
+					m_threadpool->ShutDown();
 			};
 			// -------------------------------------------------------------------------------- //    
 			// Basic Constructor 
@@ -93,15 +94,17 @@ namespace Bwt
 
 				ResourceManager* resourceManager = ResourceManager::Instance();
 
-				auto it = resourceManager->resources.find(name);
-				if (it != resourceManager->resources.end())
+				auto it = resourceManager->m_resources.find(name);
+				if (it != resourceManager->m_resources.end())
 				{
-					T* resource = static_cast<T*>(it->second.get());
+					//(*it).second.second->m_priority = Bwt::Core::JobPriority::High;
+					resourceManager->m_threadpool->SetPriority((*it).second.second.get(), Bwt::Core::JobPriority::High);
+					T* resource = static_cast<T*>(it->second.first.get());
 					if (resource->result.valid())
 					{
 						resource->result.get();
 					}
-					it->second.get()->UploadGPU();
+					it->second.first.get()->UploadGPU();
 					return resource;
 				}
 				return nullptr;
@@ -114,7 +117,7 @@ namespace Bwt
 			/// <returns> Return true if find and deleted, return false if resources doesn't exist. </returns>
 			inline bool Delete(const std::string& name)
 			{
-				return resources.erase(name) > 0;
+				return m_resources.erase(name) > 0;
 			}
 
 		private:

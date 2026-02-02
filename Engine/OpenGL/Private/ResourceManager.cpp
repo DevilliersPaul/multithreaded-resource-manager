@@ -21,8 +21,15 @@ ResourceManager* Bwt::Resources::ResourceManager::Instance()
 void Bwt::Resources::ResourceManager::Clear()
 {
 	ResourceManager* resourceManager = ResourceManager::Instance();
+	if (resourceManager->m_threadpool)
+		resourceManager->m_threadpool->ShutDown();
 	resourceManager->m_uploadQueue.clear();
-	resourceManager->resources.clear();
+	resourceManager->m_resources.clear();
+}
+
+void Bwt::Resources::ResourceManager::Init(int thread)
+{
+	m_threadpool = new Bwt::Core::ThreadPool(thread, true);
 }
 
 Texture* Bwt::Resources::ResourceManager::CreateTexture(const std::string& name, const std::string& path)
@@ -30,16 +37,20 @@ Texture* Bwt::Resources::ResourceManager::CreateTexture(const std::string& name,
 	ZoneScoped;
 	ResourceManager* resourceManager = ResourceManager::Instance();
 	std::string    newAssetName = name;
-	auto it = resourceManager->resources.find(name);
-	if (it != resourceManager->resources.end())
+	auto it = resourceManager->m_resources.find(name);
+	if (it != resourceManager->m_resources.end())
 	{
 		newAssetName = resourceManager->GenerateUniqueAssetName(name);
 		LOG(logWarning, LogResourceManager, name, " is already taken, new name set : ", newAssetName);
 	}
 
 	Texture* newResource = new Texture();
-	newResource->result = resourceManager->m_threadpool->EnqueueTask(&Texture::LoadTexture, newResource, path);
-	resourceManager->resources.emplace(newAssetName, std::unique_ptr<IResource>(newResource));
+
+	std::pair<std::future<void>, std::shared_ptr<Bwt::Core::Job>> pair =
+		resourceManager->m_threadpool->EnqueueTask(Bwt::Core::JobPriority::Normal, &Texture::LoadTexture, newResource, path);
+
+	newResource->result = std::move(pair.first);
+	resourceManager->m_resources.emplace(newAssetName, std::make_pair(std::unique_ptr<IResource>(newResource), pair.second));
 
 	resourceManager->PushUploadQueue(newResource);
 
@@ -51,14 +62,17 @@ Shader* Bwt::Resources::ResourceManager::CreateShader(const std::string& name, c
 	ZoneScoped;
 	ResourceManager* resourceManager = ResourceManager::Instance();
 	std::string    newAssetName = name;
-	auto it = resourceManager->resources.find(name);
-	if (it != resourceManager->resources.end())
+	auto it = resourceManager->m_resources.find(name);
+	if (it != resourceManager->m_resources.end())
 	{
 		newAssetName = resourceManager->GenerateUniqueAssetName(name);
 	}
 	Shader* newResource = new Shader();
-	newResource->result = resourceManager->m_threadpool->EnqueueTask(&Shader::LoadShaderVertFragShader, newResource, pathVertex, pathFrag);
-	resourceManager->resources.emplace(newAssetName, std::unique_ptr<IResource>(newResource));
+
+	std::pair<std::future<void>, std::shared_ptr<Bwt::Core::Job>> pair =
+		resourceManager->m_threadpool->EnqueueTask(Bwt::Core::JobPriority::Normal, &Shader::LoadShaderVertFragShader, newResource, pathVertex, pathFrag);
+	newResource->result = std::move(pair.first);
+	resourceManager->m_resources.emplace(newAssetName, std::make_pair(std::unique_ptr<IResource>(newResource), pair.second));
 
 	resourceManager->PushUploadQueue(newResource);
 
@@ -70,16 +84,18 @@ Mesh* Bwt::Resources::ResourceManager::CreateMesh(const std::string& name, const
 	ZoneScoped;
 	ResourceManager* resourceManager = ResourceManager::Instance();
 	std::string    newAssetName = name;
-	auto it = resourceManager->resources.find(name);
-	if (it != resourceManager->resources.end())
+	auto it = resourceManager->m_resources.find(name);
+	if (it != resourceManager->m_resources.end())
 	{
 		newAssetName = resourceManager->GenerateUniqueAssetName(name);
 	}
 
 	Mesh* newResource = new Mesh();
 
-	newResource->result = resourceManager->m_threadpool->EnqueueTask(&Mesh::LoadFromOBJ, newResource, path);
-	resourceManager->resources.emplace(newAssetName, std::unique_ptr<IResource>(newResource));
+	std::pair<std::future<void>, std::shared_ptr<Bwt::Core::Job>> pair =
+		resourceManager->m_threadpool->EnqueueTask(Bwt::Core::JobPriority::Normal, &Mesh::LoadFromOBJ, newResource, path);
+	newResource->result = std::move(pair.first);
+	resourceManager->m_resources.emplace(newAssetName, std::make_pair(std::unique_ptr<IResource>(newResource), pair.second));
 
 	resourceManager->PushUploadQueue(newResource);
 
@@ -113,10 +129,15 @@ void ResourceManager::UploadRessource(size_t maxPerFrame)
 				break;
 			}
 		}
+
+
 		resourceManager->m_uploadQueueMutex.unlock();
 
 		if (res)
+		{
+			if (res->status != Status::CPU_Only) break;
 			res->UploadGPU();
+		}
 		else
 			break;
 	}
@@ -127,7 +148,7 @@ std::string Bwt::Resources::ResourceManager::GenerateUniqueAssetName(const std::
 	std::string uniqueName = baseName;
 	int         counter = 1;
 
-	while (resources.find(uniqueName) != resources.end())
+	while (m_resources.find(uniqueName) != m_resources.end())
 	{
 		std::stringstream ss;
 		ss << baseName << "_" << counter;
