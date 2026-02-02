@@ -22,6 +22,11 @@ Bwt::Core::ThreadPool::ThreadPool(size_t num_threads, bool priorityEnabled)
 	LOG(logDebug, THREAD, "Initializing ", num_threads, " threads.");
 }
 
+Bwt::Core::ThreadPool::~ThreadPool()
+{
+	ShutDown();
+}
+
 void Bwt::Core::ThreadPool::ShutDown()
 {
 	LOG(logDebug, THREAD, "ThreadPool asked shutdown");

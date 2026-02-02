@@ -44,6 +44,7 @@ namespace Bwt
 			using ThreadID = uint64_t;
 
 			ThreadPool(size_t num_threads = std::thread::hardware_concurrency(), bool priorityEnabled = false);
+			~ThreadPool();
 
 			/// <summary>
 			/// Takes a function and its arguments and enqueues it for execution

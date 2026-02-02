@@ -22,7 +22,7 @@ void Bwt::Resources::ResourceManager::Clear()
 {
 	ResourceManager* resourceManager = ResourceManager::Instance();
 	if (resourceManager->m_threadpool)
-		resourceManager->m_threadpool->ShutDown();
+		delete resourceManager->m_threadpool;
 	resourceManager->m_uploadQueue.clear();
 	resourceManager->m_resources.clear();
 }

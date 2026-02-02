@@ -18,6 +18,8 @@ using namespace Bwt::Resources;
 Texture::~Texture()
 {
 	glDeleteTextures(1, &m_textureID);
+	free(hdriData);
+	hdriData = nullptr;
 }
 
 void Bwt::Resources::Texture::LoadTexture(std::string filePath)
@@ -29,11 +31,6 @@ void Bwt::Resources::Texture::LoadTexture(std::string filePath)
 	{
 		m_path = filePath;
 	}
-	else
-	{
-		//LOG(logWarning,logtexteu)
-	}
-
 }
 
 void Bwt::Resources::Texture::UploadGPU()
@@ -44,6 +41,7 @@ void Bwt::Resources::Texture::UploadGPU()
 	{
 		UpdateTextureData(data);
 		stbi_image_free(data);
+		data = nullptr;
 	}
 	status == Status::Finish;
 }
@@ -55,7 +53,9 @@ unsigned char* Texture::LoadTextureData(std::string filePath)
 
 	stbi_set_flip_vertically_on_load(1);
 	unsigned char* data = stbi_load(filePath.c_str(), &m_width, &m_height, &channel_in_file, desired_channel);
-
+	if (!data) {
+		return nullptr;
+	}
 	// Copy data to hdriData
 	hdriData = new float[m_width * m_height * desired_channel];
 	for (int i = 0; i < m_width * m_height * desired_channel; i++)

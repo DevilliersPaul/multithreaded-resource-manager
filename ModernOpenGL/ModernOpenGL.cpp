@@ -21,7 +21,7 @@ int main(void)
 	bool restart = true;
 	while (restart)
 	{
-		ResourceManager::Instance()->Init(10);
+		ResourceManager::Instance()->Init(1);
 
 		std::vector<std::string> objPaths = {
 			"Assets/Obj/indoorplant_02.obj",
