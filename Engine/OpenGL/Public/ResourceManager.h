@@ -34,6 +34,8 @@ namespace Bwt
 		public:
 			static ResourceManager* Instance();
 
+			static void Clear();
+
 			ResourceManager()
 			{
 				m_threadpool = new Bwt::Core::ThreadPool(1);

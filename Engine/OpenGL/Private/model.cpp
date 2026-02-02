@@ -15,11 +15,6 @@ Bwt::LowRenderer::Model::Model(const Bwt::Core::Maths::Vector3& position, Mesh* 
 	transform.scale = _scale;
 }
 
-Bwt::LowRenderer::Model::~Model()
-{
-	mesh->~Mesh();
-}
-
 void Bwt::LowRenderer::Model::RenderMesh(Bwt::Resources::Shader* shaderProgram, Bwt::LowRenderer::Camera* camera, float angle)
 {
 	if (camera == nullptr)

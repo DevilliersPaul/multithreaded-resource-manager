@@ -40,7 +40,7 @@ void Bwt::Resources::Texture::UploadGPU()
 {
 	ZoneScoped;
 	GenereTextureID();
-	if (data)
+	if (data && status == Status::CPU_Only)
 	{
 		UpdateTextureData(data);
 		stbi_image_free(data);

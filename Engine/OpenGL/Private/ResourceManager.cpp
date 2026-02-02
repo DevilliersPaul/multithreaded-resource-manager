@@ -18,6 +18,13 @@ ResourceManager* Bwt::Resources::ResourceManager::Instance()
 	return m_instance;
 }
 
+void Bwt::Resources::ResourceManager::Clear()
+{
+	ResourceManager* resourceManager = ResourceManager::Instance();
+	resourceManager->m_uploadQueue.clear();
+	resourceManager->resources.clear();
+}
+
 Texture* Bwt::Resources::ResourceManager::CreateTexture(const std::string& name, const std::string& path)
 {
 	ZoneScoped;

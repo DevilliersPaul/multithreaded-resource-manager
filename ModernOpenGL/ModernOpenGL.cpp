@@ -112,6 +112,8 @@ int main(void)
 
 		restart = app.Run(&myScene);
 
+		ResourceManager::Clear();
+
 		auto end = std::chrono::high_resolution_clock::now();
 		auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - begin);
 

@@ -25,7 +25,7 @@ namespace Bwt
 
 			Model(const Bwt::Core::Maths::Vector3& transform);
 			Model(const Bwt::Core::Maths::Vector3& transform,Mesh* mesh,Vector3 scale);
-			~Model();
+			~Model() = default;
 
 			void RenderMesh(Bwt::Resources::Shader* shaderProgram, Bwt::LowRenderer::Camera* camera, float angle);
 			void SetMesh(Mesh* mesh);
