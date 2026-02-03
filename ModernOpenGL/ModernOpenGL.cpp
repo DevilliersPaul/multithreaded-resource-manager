@@ -65,12 +65,9 @@ int main(void)
 		for (int i = 0; i < texturePaths.size(); i++)
 		{
 			ResourceManager::CreateTexture("Texture", texturePaths[i]);
-		}
-
-		for (int i = 0; i < objPaths.size(); i++)
-		{
 			ResourceManager::CreateMesh("Mesh", objPaths[i]);
 		}
+
 		ResourceManager::CreateShader("defaultShader", "Assets/Shaders/Shader.frag", "Assets/Shaders/Shader.vert");
 
 		Texture* texture = ResourceManager::Get<Bwt::Resources::Texture>("Texture");
