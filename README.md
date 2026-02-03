@@ -1,76 +1,80 @@
-# Projet Multithread Resource Manager
+# Multithread Resource Manager Project
 
-## Infos
-- Durée : 2 semaine (environ 30–35 heures)
-- Projet en groupe de 2
-- Langage : C++
-- Application graphique OpenGL
-- Plateforme : Windows
+## Information
+- Duration: 2 weeks (approximately 30–35 hours)
+- Group project (2 students)
+- Language: C++
+- OpenGL graphical application
+- Platform: Windows
 
-## Sujet
-Ce projet consiste à développer une architecture multithreadée permettant de charger et de gérer des ressources en parallèle dans une application graphique.
+## Subject
+This project aims to develop a multithreaded architecture to load and manage resources in parallel within a graphical application.
 
-Les ressources (Mesh, Texture, Shader) sont chargées de manière asynchrone via un système de jobs, afin d’éviter de bloquer le thread principal et de permettre une meilleure exploitation des cœurs du processeur.
+Resources (Mesh, Texture, Shader) are loaded asynchronously using a job-based system in order to avoid blocking the main thread and to better utilize CPU cores.
 
-## Objectifs du projet
-- Découvrir et approfondir le multithreading en C++
-- Mettre en place un Thread Pool avec plusieurs threads workers
-- Gérer une file de jobs partagée entre les threads
-- Résoudre les problématiques d’accès concurrent aux données
-- Éviter les problèmes classiques :
+## Project Objectives
+- Discover and deepen multithreading concepts in C++
+- Implement a Thread Pool with multiple worker threads
+- Manage a shared job queue between threads
+- Solve concurrent data access issues
+- Avoid common multithreading problems:
   - deadlocks
   - data races
-- Concevoir une architecture claire, stable et extensible
+- Design a clear, stable, and extensible architecture
 
-## Architecture générale
-L’architecture repose sur les éléments suivants :
-- Un ResourceManager central
-- Un ThreadPool contenant plusieurs thread workers
-- Une JobQueue partagée
-- Des jobs représentant le chargement des ressources
+## General Architecture
+The architecture is based on the following components:
+- A central ResourceManager
+- A ThreadPool containing multiple worker threads
+- A shared JobQueue
+- Jobs representing resource loading tasks
 
-Le ResourceManager est responsable de la création et de la gestion des ressources, ainsi que de l’envoi des tâches de chargement au ThreadPool.
+The ResourceManager is responsible for creating and managing resources, as well as dispatching loading tasks to the ThreadPool.
 
-## Fonctionnement
-- Une ressource (Mesh, Texture ou Shader) est demandée au ResourceManager
-- Le ResourceManager crée un job de chargement associé à cette ressource
-- Le job est ajouté à la JobQueue
-- Les thread workers du ThreadPool récupèrent les jobs disponibles
-- Un thread worker passe de l’état "standby" à "working" lorsqu’il récupère un job
-- Le thread exécute le chargement de la ressource
-- Une fois le travail terminé, le thread redevient disponible et attend un nouveau job
+## Workflow
+- A resource (Mesh, Texture, or Shader) is requested from the ResourceManager
+- The ResourceManager creates a loading job associated with this resource
+- The job is pushed into the JobQueue
+- Worker threads from the ThreadPool fetch available jobs
+- A worker thread switches from the "standby" state to the "working" state when it takes a job
+- The thread executes the resource loading task
+- Once finished, the thread becomes available again and waits for a new job
 
-Les threads qui n’ont pas de travail restent en attente afin d’éviter toute consommation inutile de ressources CPU.
+Threads with no work remain idle to avoid unnecessary CPU usage.
 
-## Contrôles
-- Z / Q / S / D : déplacer la caméra
-- A : faire tourner la caméra vers la gauche
-- E : faire tourner la caméra vers la droite
-- R : relancer le programme / recharger la scène
-- T : basculer entre le mode mono-thread et multi-thread
+## Controls
+- Z / Q / S / D: move the camera
+- A: rotate the camera to the left
+- E: rotate the camera to the right
+- Mouse wheel up: move the camera upward
+- Mouse wheel down: move the camera downward
+- R: reload the program / reload the scene
+- T: switch between mono-thread and multi-thread modes
 
-Attention :  
-Le changement entre mono-thread et multi-thread via la touche **T** ne prend effet **qu’après un rechargement**.  
-Il est donc nécessaire d’appuyer sur **T avant d’appuyer sur R** afin d’observer le changement de comportement.
+Warning:  
+Switching between mono-thread and multi-thread modes using the **T** key only takes effect **after reloading**.  
+You must press **T before pressing R** to observe the change.
 
-## Gestion des ressources
-- Chaque type de ressource (Mesh, Texture, Shader) ajoute ses propres jobs dans la JobQueue
-- Les ressources chargées sont conservées par le ResourceManager
-- Une ressource déjà chargée n’est pas rechargée une seconde fois
-- L’architecture permet d’ajouter facilement de nouveaux types de ressources sans modifier le système de threading
+## Resource Management
+- Each resource type (Mesh, Texture, Shader) pushes its own jobs into the JobQueue
+- Loaded resources are stored and managed by the ResourceManager
+- A resource is never loaded more than once
+- The architecture allows new resource types to be added easily without modifying the threading system
 
+## Architecture Diagram
 ![Architecture diagram](doc/DiagrammeOpenGLMultithread.drawio.svg)
-## Synchronisation
-- L’accès à la JobQueue est protégé pour éviter les accès concurrents non sécurisés
-- Les threads utilisent des mécanismes de synchronisation pour attendre lorsqu’aucun job n’est disponible
-- Le système garantit qu’aucun thread ne reste bloqué indéfiniment
 
-## Affichage
-L’application affiche une scène graphique utilisant les ressources chargées en multithread.
+## Synchronization
+- Access to the JobQueue is protected to prevent unsafe concurrent access
+- Threads use synchronization mechanisms to wait when no job is available
+- The system guarantees that no thread remains blocked indefinitely
 
-Il est possible de :
-- Lancer le chargement des ressources
-- Observer les threads en état de travail ou d’attente
-- Comparer le comportement du programme en mono-thread et en multi-thread
+## Rendering
+The application displays a graphical scene using resources loaded in multithreaded mode.
 
-Bon review ;)
+It is possible to:
+- Trigger resource loading
+- Observe threads in working or waiting states
+- Compare mono-thread and multi-thread execution behavior
+
+Good review ;)
