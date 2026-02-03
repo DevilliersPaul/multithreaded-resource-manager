@@ -59,6 +59,7 @@ Il est donc nécessaire d’appuyer sur **T avant d’appuyer sur R** afin d’o
 - Une ressource déjà chargée n’est pas rechargée une seconde fois
 - L’architecture permet d’ajouter facilement de nouveaux types de ressources sans modifier le système de threading
 
+![Architecture diagram](doc/DiagrammeOpenGLMultithread.drawio.svg)
 ## Synchronisation
 - L’accès à la JobQueue est protégé pour éviter les accès concurrents non sécurisés
 - Les threads utilisent des mécanismes de synchronisation pour attendre lorsqu’aucun job n’est disponible
