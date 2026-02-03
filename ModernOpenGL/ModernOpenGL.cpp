@@ -16,12 +16,23 @@ int main(void)
 	//LogMesh.Enabled = false;
 	auto begin = std::chrono::high_resolution_clock::now();
 
-
+	
 	Bwt::Core::Application app{ 1920, 1080, "Scene Modern OpenGL" };
 	bool restart = true;
 	while (restart)
 	{
-		ResourceManager::Instance()->Init(1);
+		system("cls");
+		if (app.multithread) 
+		{
+			std::cout << "24 thread" << std::endl;
+			ResourceManager::Instance()->Init(24);
+		}
+		else
+		{
+			std::cout << "1 thread" << std::endl;
+			ResourceManager::Instance()->Init(1);
+		}
+		
 
 		std::vector<std::string> objPaths = {
 			"Assets/Obj/indoorplant_02.obj",
@@ -89,7 +100,7 @@ int main(void)
 		restart = app.Run(&myScene);
 
 		ResourceManager::Clear();
-
+		app.AddShaderProgram(nullptr);
 		auto end = std::chrono::high_resolution_clock::now();
 		auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - begin);
 

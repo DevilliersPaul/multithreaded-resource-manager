@@ -55,7 +55,7 @@ namespace Bwt
 			
 
 			bool Run(Scene* scene);
-
+			static bool multithread;
 		};
 	}
 }

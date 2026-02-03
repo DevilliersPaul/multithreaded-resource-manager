@@ -17,6 +17,7 @@
 
 Bwt::LowRenderer::Camera Bwt::Core::Application::camera = { {0.f, 0.f, 3.f}, 
 Matrix4::GetPerspectiveMatrix(1980.f, 1080.f, 0.001f, 100.f, 90.f) };
+bool Bwt::Core::Application::multithread = false;
 
 Bwt::Core::Application::Application(int width, int height, const char* title)
 {
@@ -34,6 +35,7 @@ Bwt::Core::Application::Application(int width, int height, const char* title)
 
 	glfwSetKeyCallback(window, key_callback);
 	glfwSetScrollCallback(window, scroll_callback);
+	glfwSetWindowUserPointer(window, this);
 
 	try {
 		InitializeGladLibrary();
@@ -107,6 +109,16 @@ void Bwt::Core::Application::key_callback(GLFWwindow* window, int key, int scanc
 	{
 		std::exit(0);
 	}
+	if (key == GLFW_KEY_T && (action == GLFW_PRESS))
+	{
+		multithread = !multithread;
+	}
+	if (key == GLFW_KEY_R && (action == GLFW_PRESS))
+	{
+		Application* app = static_cast<Application*>(glfwGetWindowUserPointer(window));
+		app->RequestRestart();
+	}
+
 
 }
 
@@ -132,10 +144,6 @@ bool Bwt::Core::Application::Run(Scene* scene)
 		Matrix4 model = Matrix4::CreateTransformMatrix({ 0.f, 0.f, 0.f }, { 0.f, angle * (PI/180), 0.f}, {1.f, 1.f, 1.f});
 		
 		scene->renderScene(shaderProgram, &camera, angle);
-		if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
-		{
-			RequestRestart();
-		}
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 
