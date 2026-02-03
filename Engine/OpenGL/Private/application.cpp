@@ -75,25 +75,21 @@ void Bwt::Core::Application::key_callback(GLFWwindow* window, int key, int scanc
 	if (key == GLFW_KEY_W && (action == GLFW_REPEAT || action == GLFW_PRESS))
 	{
 		camera.Move(camera.transform.forward * camera.speed);
-		std::cout << camera.transform.position << std::endl;
 	}
 
 	if (key == GLFW_KEY_S && (action == GLFW_REPEAT || action == GLFW_PRESS))
 	{
 		camera.Move(camera.transform.forward.GetOpposed() * camera.speed);
-		std::cout << camera.transform.position << std::endl;
 	}
 
 	if (key == GLFW_KEY_D && (action == GLFW_REPEAT || action == GLFW_PRESS))
 	{
 		camera.Move(camera.transform.right * camera.speed);
-		std::cout << camera.transform.position << std::endl;
 	}
 
 	if (key == GLFW_KEY_A && (action == GLFW_REPEAT || action == GLFW_PRESS))
 	{
 		camera.Move(camera.transform.right.GetOpposed() * camera.speed);
-		std::cout << camera.transform.position << std::endl;
 	}
 
 	if (key == GLFW_KEY_Q && (action == GLFW_REPEAT || action == GLFW_PRESS))
